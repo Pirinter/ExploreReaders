@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Readers Club! 📚</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito for playful ClassDojo-like typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'cursive', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        dojoBg: '#F4F7FC',
+                        dojoBlue: '#2B90D9',
+                        dojoBlueDark: '#1E73B3',
+                        dojoGreen: '#4CD964',
+                        dojoGreenDark: '#36B34B',
+                        dojoYellow: '#FFCC00',
+                        dojoYellowDark: '#E0B000',
+                        dojoPurple: '#9B51E0',
+                        dojoPurpleDark: '#7B38BA',
+                        dojoPink: '#FF5E7E',
+                        dojoPinkDark: '#D94361',
+                        dojoOrange: '#FF9500',
+                    },
+                    boxShadow: {
+                        '3d-blue': '0 6px 0 #1E73B3',
+                        '3d-green': '0 6px 0 #36B34B',
+                        '3d-yellow': '0 6px 0 #E0B000',
+                        '3d-purple': '0 6px 0 #7B38BA',
+                        '3d-pink': '0 6px 0 #D94361',
+                        '3d-gray': '0 6px 0 #CBD5E1',
+                        'card': '0 8px 0 rgba(0, 0, 0, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dojoBg font-body text-slate-800 min-h-screen flex flex-col selection:bg-dojoYellow selection:text-slate-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b-4 border-slate-200 sticky top-0 z-30 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title & School Logo -->
+            <div class="flex items-center gap-3">
+                <div id="brand-logo-wrapper" onclick="handleBrandLogoClick()" class="relative group w-12 h-12 bg-dojoBlue rounded-2xl flex items-center justify-center text-2xl shadow-3d-blue text-white transform -rotate-3 overflow-hidden shrink-0">
+                    <span id="brand-default-icon">📚</span>
+                    <img id="brand-custom-logo" src="" alt="School Logo" class="hidden w-full h-full object-cover">
+                    <div id="brand-logo-edit-badge" class="hidden absolute inset-0 bg-slate-900/60 text-white text-[10px] font-display font-bold items-center justify-center text-center leading-tight opacity-0 group-hover:opacity-100 transition-opacity">
+                        Change<br>Logo
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 tracking-wide leading-none">
+                        Super Readers!
+                    </h1>
+                    <p class="text-xs sm:text-sm font-bold text-dojoPurple">Class 3B Reading Adventure</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs & Admin Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Live Sync Status Pill -->
+                <div id="sync-status-pill" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-500 border border-slate-200" title="Cloud Sync Status">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="sync-text">Connecting...</span>
+                </div>
+
+                <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-dojoBlue text-white shadow-3d-blue active:translate-y-1 transition-all flex items-center gap-1.5">
+                    <span>🏆</span> <span class="hidden sm:inline">Leaderboard</span>
+                </button>
+                <button onclick="switchTab('library')" id="tab-library" class="px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-white text-slate-600 border-2 border-slate-200 shadow-3d-gray hover:bg-slate-50 active:translate-y-1 transition-all flex items-center gap-1.5">
+                    <span>📖</span> <span class="hidden sm:inline">Class Library</span>
+                </button>
+                
+                <!-- Admin Button -->
+                <button onclick="toggleAdminAuth()" id="admin-btn" class="ml-1 sm:ml-2 px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-slate-800 text-white shadow-[0_5px_0_#0f172a] hover:bg-slate-700 active:translate-y-1 transition-all flex items-center gap-1.5">
+                    <span id="admin-lock-icon">🔒</span>
+                    <span id="admin-btn-text">Teacher Mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Banner (Visible only in Admin Mode) -->
+    <div id="admin-banner" class="hidden bg-dojoPurple text-white px-4 py-2.5 shadow-md border-b-4 border-dojoPurpleDark">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-display font-medium text-sm sm:text-base">
+                <span class="bg-white text-dojoPurple px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider">Admin Active</span>
+                <span>You can now award books, change monster avatars, and manage the library!</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openSchoolLogoModal()" class="bg-dojoBlue hover:bg-dojoBlueDark text-white font-display font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-[0_3px_0_#1E73B3] active:translate-y-0.5 transition-all">
+                    🏫 School Logo
+                </button>
+                <button onclick="openAddStudentModal()" class="bg-dojoGreen hover:bg-dojoGreenDark text-white font-display font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-[0_3px_0_#28943b] active:translate-y-0.5 transition-all">
+                    + Add Student
+                </button>
+                <button onclick="openAddBookModal()" class="bg-dojoYellow hover:bg-dojoYellowDark text-slate-900 font-display font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-[0_3px_0_#c29900] active:translate-y-0.5 transition-all">
+                    + Add Book
+                </button>
+                <button onclick="openResetConfirmModal()" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-2.5 py-1.5 rounded-xl transition-all" title="Reset to default demo data">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Tier Legend / Roadmap -->
+        <section class="mb-8 bg-white rounded-3xl p-4 sm:p-6 border-4 border-slate-200 shadow-card">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <span>🌟</span> Reader Tiers & Badges
+                </h2>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
+                    Read more to level up!
+                </span>
+            </div>
+            <div id="tiers-container" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <!-- Tiers rendered dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 1: LEADERBOARD & STUDENTS -->
+        <section id="view-leaderboard" class="space-y-6">
+            <!-- Top 3 Podium -->
+            <div id="podium-section" class="bg-gradient-to-b from-blue-100/80 to-indigo-100/60 rounded-3xl p-6 border-4 border-blue-200/80">
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-center text-dojoBlueDark mb-6 flex items-center justify-center gap-2">
+                    <span>👑</span> Top Bookworms Podium <span>👑</span>
+                </h2>
+                <div id="podium-container" class="flex flex-col sm:flex-row items-center sm:items-end justify-center gap-4 sm:gap-6 pt-2">
+                    <!-- Podium cards rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- All Students Grid -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <span>👾</span> All Class Readers
+                    </h3>
+                    <div class="text-sm font-bold text-slate-500" id="total-class-books">
+                        Total Class Books Read: 0
+                    </div>
+                </div>
+                <div id="students-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Student cards rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: CLASS LIBRARY -->
+        <section id="view-library" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-200 shadow-card">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <span>📚</span> Our Classroom Library
+                        </h2>
+                        <p class="text-slate-500 font-semibold text-sm">Pick a book from our shelf and read your way to the top!</p>
+                    </div>
+                    <button id="library-add-book-btn" onclick="openAddBookModal()" class="hidden px-5 py-2.5 rounded-2xl font-display font-semibold bg-dojoGreen text-white shadow-3d-green hover:bg-dojoGreenDark active:translate-y-1 transition-all">
+                        + Add New Book
+                    </button>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap gap-2 mb-6" id="library-filters">
+                    <button onclick="filterLibrary('All')" class="filter-btn active px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-dojoBlue text-white">All Books</button>
+                    <button onclick="filterLibrary('Adventure')" class="filter-btn px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200">Adventure</button>
+                    <button onclick="filterLibrary('Fantasy')" class="filter-btn px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200">Fantasy</button>
+                    <button onclick="filterLibrary('Science & Animals')" class="filter-btn px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200">Science & Animals</button>
+                    <button onclick="filterLibrary('Funny Stories')" class="filter-btn px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200">Funny Stories</button>
+                </div>
+
+                <!-- Books Grid -->
+                <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                    <!-- Books rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- MODAL 1: Admin PIN Login -->
+    <div id="modal-pin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-slate-200 shadow-2xl transform transition-all">
+            <div class="text-center mb-4">
+                <div class="w-16 h-16 bg-dojoPurple text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-3d-purple">
+                    🔐
+                </div>
+                <h3 class="font-display text-2xl font-bold text-slate-800">Teacher Mode</h3>
+                <p class="text-sm font-semibold text-slate-500 mt-1">Enter the teacher PIN to edit students, avatars, and books.</p>
+                <p class="text-xs font-bold text-dojoBlue mt-1 bg-blue-50 inline-block px-3 py-1 rounded-full">Demo PIN: 1234</p>
+            </div>
+            <form onsubmit="verifyPin(event)" class="space-y-4">
+                <input type="password" id="pin-input" maxlength="6" placeholder="••••" class="w-full text-center text-3xl tracking-widest font-display font-bold py-3 px-4 rounded-2xl border-4 border-slate-200 focus:border-dojoPurple focus:outline-none" required>
+                <p id="pin-error" class="text-dojoPink text-center text-sm font-bold hidden">Oops! Wrong PIN. Try 1234.</p>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-pin')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoPurple text-white shadow-3d-purple hover:bg-dojoPurpleDark active:translate-y-1 transition-all">
+                        Unlock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Change Monster Avatar (Admin Only) -->
+    <div id="modal-avatar" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-slate-200 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="font-display text-2xl font-bold text-slate-800">Monster Studio! 👾</h3>
+                <button onclick="closeModal('modal-avatar')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-sm font-semibold text-slate-500 mb-3">Design or pick a monster buddy for <span id="avatar-student-name" class="text-dojoPurple font-extrabold">Student</span>:</p>
+            
+            <!-- Mode Switcher Tabs -->
+            <div class="flex gap-2 mb-4 bg-slate-100 p-1.5 rounded-2xl">
+                <button type="button" id="avatar-tab-presets" onclick="switchAvatarTab('presets')" class="flex-1 py-2 rounded-xl font-display font-semibold text-sm bg-white text-dojoPurple shadow-sm transition-all">
+                    👾 Preset Monsters
+                </button>
+                <button type="button" id="avatar-tab-custom" onclick="switchAvatarTab('custom')" class="flex-1 py-2 rounded-xl font-display font-semibold text-sm text-slate-600 hover:text-slate-800 transition-all">
+                    🎨 Build Your Own!
+                </button>
+            </div>
+
+            <!-- TAB 1: Preset Monsters Grid -->
+            <div id="avatar-presets-panel">
+                <div id="avatar-picker-grid" class="grid grid-cols-4 gap-3 mb-5 max-h-80 overflow-y-auto p-1">
+                    <!-- Monster SVGs rendered here -->
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="closeModal('modal-avatar')" class="w-full py-3 rounded-2xl font-display font-semibold bg-dojoBlue text-white shadow-3d-blue hover:bg-dojoBlueDark active:translate-y-1 transition-all">
+                        Done!
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 2: Custom Monster Builder -->
+            <div id="avatar-custom-panel" class="hidden">
+                <div class="flex flex-col sm:flex-row items-center gap-4 mb-4">
+                    <!-- Live Monster Preview -->
+                    <div class="flex flex-col items-center shrink-0">
+                        <div id="custom-monster-preview" class="w-32 h-32 rounded-full border-4 border-slate-200 shadow-inner">
+                            <!-- Live SVG preview -->
+                        </div>
+                        <button type="button" onclick="randomizeCustomMonster()" class="mt-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 font-display font-semibold text-xs transition-all">
+                            🎲 Surprise Me!
+                        </button>
+                    </div>
+
+                    <!-- Part Selectors -->
+                    <div class="flex-1 w-full space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                        <!-- Color -->
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">1. Monster Color</label>
+                            <div id="builder-colors" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <!-- Horns / Ears -->
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">2. Horns & Ears</label>
+                            <div id="builder-horns" class="grid grid-cols-3 gap-1.5"></div>
+                        </div>
+                        <!-- Eyes -->
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">3. Eyes</label>
+                            <div id="builder-eyes" class="grid grid-cols-3 gap-1.5"></div>
+                        </div>
+                        <!-- Mouth -->
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">4. Mouth</label>
+                            <div id="builder-mouths" class="grid grid-cols-3 gap-1.5"></div>
+                        </div>
+                        <!-- Accessory -->
+                        <div>
+                            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">5. Fun Extra</label>
+                            <div id="builder-accessories" class="grid grid-cols-3 gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeModal('modal-avatar')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="saveCustomMonster()" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoGreen text-white shadow-3d-green hover:bg-dojoGreenDark active:translate-y-1 transition-all">
+                        Save Monster! ✨
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Log Book Read for Student (Admin Only) -->
+    <div id="modal-log-book" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-slate-200 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-2xl font-bold text-slate-800">Log a Finished Book! 🌟</h3>
+                <button onclick="closeModal('modal-log-book')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-sm font-semibold text-slate-500 mb-4">Which book did <span id="log-student-name" class="text-dojoGreenDark font-extrabold">Student</span> finish reading?</p>
+            
+            <form onsubmit="submitLogBook(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Select from Class Library</label>
+                    <select id="log-book-select" class="w-full py-3 px-4 rounded-2xl border-4 border-slate-200 font-bold text-slate-700 focus:border-dojoGreen focus:outline-none bg-white">
+                        <!-- Library options populated by JS -->
+                    </select>
+                </div>
+                <div class="text-center text-xs font-extrabold text-slate-400 uppercase">— OR —</div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Enter Another Book Title</label>
+                    <input type="text" id="log-custom-book" placeholder="e.g., Charlotte's Web" class="w-full py-2.5 px-4 rounded-2xl border-4 border-slate-200 font-bold text-slate-700 focus:border-dojoGreen focus:outline-none">
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-log-book')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoGreen text-white shadow-3d-green hover:bg-dojoGreenDark active:translate-y-1 transition-all">
+                        +1 Book Read!
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Add New Book to Library (Admin Only) -->
+    <div id="modal-add-book" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-slate-200 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-2xl font-bold text-slate-800">Add Book to Library 📚</h3>
+                <button onclick="closeModal('modal-add-book')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="submitNewBook(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Book Title</label>
+                    <input type="text" id="new-book-title" required placeholder="e.g., The Magic Tree House" class="w-full py-2.5 px-4 rounded-2xl border-4 border-slate-200 font-bold focus:border-dojoBlue focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Author</label>
+                    <input type="text" id="new-book-author" required placeholder="e.g., Mary Pope Osborne" class="w-full py-2.5 px-4 rounded-2xl border-4 border-slate-200 font-bold focus:border-dojoBlue focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                        <select id="new-book-category" class="w-full py-2.5 px-3 rounded-2xl border-4 border-slate-200 font-bold bg-white focus:border-dojoBlue focus:outline-none">
+                            <option value="Adventure">Adventure</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Science & Animals">Science & Animals</option>
+                            <option value="Funny Stories">Funny Stories</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Cover Color</label>
+                        <select id="new-book-color" class="w-full py-2.5 px-3 rounded-2xl border-4 border-slate-200 font-bold bg-white focus:border-dojoBlue focus:outline-none">
+                            <option value="bg-dojoBlue">Sky Blue</option>
+                            <option value="bg-dojoGreen">Lime Green</option>
+                            <option value="bg-dojoPurple">Grape Purple</option>
+                            <option value="bg-dojoPink">Bubblegum Pink</option>
+                            <option value="bg-dojoOrange">Sunny Orange</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-book')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoYellow text-slate-900 shadow-3d-yellow hover:bg-dojoYellowDark active:translate-y-1 transition-all">
+                        Add Book
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Add New Student (Admin Only) -->
+    <div id="modal-add-student" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-slate-200 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-2xl font-bold text-slate-800">Add New Reader 🎒</h3>
+                <button onclick="closeModal('modal-add-student')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            <form onsubmit="submitNewStudent(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Student's Name</label>
+                    <input type="text" id="new-student-name" required placeholder="e.g., Maya L." class="w-full py-3 px-4 rounded-2xl border-4 border-slate-200 font-bold focus:border-dojoGreen focus:outline-none">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeModal('modal-add-student')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoGreen text-white shadow-3d-green hover:bg-dojoGreenDark active:translate-y-1 transition-all">
+                        Add Reader
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: Student Reading History Details -->
+    <div id="modal-student-details" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-slate-200 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div id="detail-avatar" class="w-14 h-14"></div>
+                    <div>
+                        <h3 id="detail-name" class="font-display text-2xl font-bold text-slate-800">Student Name</h3>
+                        <span id="detail-tier-badge" class="inline-block text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800">Tier</span>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-student-details')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            
+            <div class="mb-4">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Books Completed (<span id="detail-count">0</span>)</h4>
+                <div id="detail-books-list" class="max-h-60 overflow-y-auto space-y-2 pr-1">
+                    <!-- Book list items rendered dynamically -->
+                </div>
+            </div>
+
+            <button onclick="closeModal('modal-student-details')" class="w-full py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 7: Reset Confirmation (Admin Only) -->
+    <div id="modal-reset-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-slate-200 shadow-2xl text-center">
+            <div class="w-16 h-16 bg-dojoPink text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-3d-pink">
+                ⚠️
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-800">Reset Class Data?</h3>
+            <p class="text-sm font-semibold text-slate-500 mt-2 mb-5">
+                This will erase any students, books, or avatars you've changed and bring back the original starter list. Are you sure?
+            </p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeModal('modal-reset-confirm')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                    Keep Data
+                </button>
+                <button type="button" onclick="confirmResetDemoData()" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoPink text-white shadow-3d-pink hover:bg-dojoPinkDark active:translate-y-1 transition-all">
+                    Yes, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 8: School Logo Upload (Admin Only) -->
+    <div id="modal-school-logo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-slate-200 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-2xl font-bold text-slate-800">School Logo 🏫</h3>
+                <button onclick="closeModal('modal-school-logo')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+            </div>
+            <p class="text-sm font-semibold text-slate-500 mb-4">Upload your school badge or mascot to show in the top-left corner!</p>
+            
+            <div class="flex flex-col items-center gap-4 mb-5">
+                <div class="w-24 h-24 rounded-2xl bg-slate-100 border-4 border-dashed border-slate-300 flex items-center justify-center overflow-hidden">
+                    <span id="logo-preview-default" class="text-4xl">📚</span>
+                    <img id="logo-preview-img" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                </div>
+                <label class="w-full cursor-pointer py-3 px-4 rounded-2xl font-display font-semibold text-center bg-dojoBlue text-white shadow-3d-blue hover:bg-dojoBlueDark active:translate-y-1 transition-all">
+                    📤 Choose Logo Image
+                    <input type="file" id="school-logo-input" accept="image/*" onchange="handleSchoolLogoUpload(event)" class="hidden">
+                </label>
+                <button type="button" id="remove-logo-btn" onclick="removeSchoolLogo()" class="hidden text-xs font-extrabold text-dojoPink hover:underline">
+                    Remove custom logo & use default icon
+                </button>
+            </div>
+
+            <button onclick="closeModal('modal-school-logo')" class="w-full py-2.5 rounded-2xl font-display font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 0. FIREBASE CLOUD SETUP (GITHUB PAGES READY)
+        // ==========================================
+        // When hosting on GitHub Pages, replace the fallback object below with your own
+        // Firebase Web App config from Firebase Console -> Project Settings -> Your Apps:
+        const GITHUB_FALLBACK_FIREBASE_CONFIG = {
+        	apiKey: "AIzaSyD1WQsHuY_SWgSMu-7q-pFw1eydtQsCGCU",
+  		authDomain: "explorereaders.firebaseapp.com",
+		projectId: "explorereaders",
+  		storageBucket: "explorereaders.firebasestorage.app",
+  		messagingSenderId: "915316240823",
+  		appId: "1:915316240823:web:eeadc8d8f9200d9144b832",
+  		measurementId: "G-Q07ZXWYXTM"
+        };
+
+        const rawFirebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : GITHUB_FALLBACK_FIREBASE_CONFIG;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'super-readers-club';
+        const isFirebaseConfigured = rawFirebaseConfig && rawFirebaseConfig.apiKey && rawFirebaseConfig.apiKey !== "YOUR_API_KEY";
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudDocRef = null;
+
+        // ==========================================
+        // 1. CONFIGURATION, TIERS & MONSTER AVATARS
+        // ==========================================
+        const ADMIN_PIN = "1234";
+        let isAdmin = false;
+        let currentTab = 'leaderboard';
+        let currentLibraryFilter = 'All';
+        let activeStudentIdForModal = null;
+
+        // Tiers unlocked by number of books read
+        const TIERS = [
+            { id: 'sprout', name: 'Book Sprout', minBooks: 0, icon: '🌱', color: 'bg-emerald-100 text-emerald-700 border-emerald-300', barColor: 'bg-emerald-400' },
+            { id: 'turner', name: 'Page Turner', minBooks: 3, icon: '📖', color: 'bg-sky-100 text-sky-700 border-sky-300', barColor: 'bg-sky-400' },
+            { id: 'explorer', name: 'Story Explorer', minBooks: 6, icon: '🧭', color: 'bg-purple-100 text-purple-700 border-purple-300', barColor: 'bg-purple-500' },
+            { id: 'wizard', name: 'Book Wizard', minBooks: 10, icon: '🧙‍♂️', color: 'bg-amber-100 text-amber-800 border-amber-300', barColor: 'bg-amber-400' },
+            { id: 'dragon', name: 'Reading Dragon', minBooks: 15, icon: '🐉', color: 'bg-rose-100 text-rose-700 border-rose-300', barColor: 'bg-rose-500' }
+        ];
+
+        // 22 Playful ClassDojo-inspired SVG Monster Avatars
+        const MONSTER_AVATARS = [
+            { id: 'm1', name: 'Mojo Blue', bg: '#E0F2FE', body: '#2B90D9', belly: '#7DD3FC', eyes: 2, horns: 'pointy' },
+            { id: 'm2', name: 'Pip Green', bg: '#DCFCE7', body: '#4CD964', belly: '#86EFAC', eyes: 1, horns: 'round' },
+            { id: 'm3', name: 'Lulu Pink', bg: '#FCE7F3', body: '#FF5E7E', belly: '#F9A8D4', eyes: 2, horns: 'ears' },
+            { id: 'm4', name: 'Ziggy Purple', bg: '#F3E8FF', body: '#9B51E0', belly: '#D8B4FE', eyes: 3, horns: 'antenna' },
+            { id: 'm5', name: 'Sunny Orange', bg: '#FFEDD5', body: '#FF9500', belly: '#FDBA74', eyes: 2, horns: 'round' },
+            { id: 'm6', name: 'Bloop Teal', bg: '#CCFBF1', body: '#14B8A6', belly: '#5EEAD4', eyes: 1, horns: 'pointy' },
+            { id: 'm7', name: 'Mochi Yellow', bg: '#FEF9C3', body: '#EAB308', belly: '#FEF08A', eyes: 2, horns: 'ears' },
+            { id: 'm8', name: 'Cosmo Indigo', bg: '#E0E7FF', body: '#6366F1', belly: '#A5B4FC', eyes: 3, horns: 'antenna' },
+            { id: 'm9', name: 'Ruby Berry', bg: '#FFE4E6', body: '#F43F5E', belly: '#FDA4AF', eyes: 2, horns: 'pointy' },
+            { id: 'm10', name: 'Kiwi Fizz', bg: '#ECFCCB', body: '#84CC16', belly: '#BEF264', eyes: 1, horns: 'antenna' },
+            { id: 'm11', name: 'Taro Puff', bg: '#EDE9FE', body: '#8B5CF6', belly: '#C4B5FD', eyes: 2, horns: 'ears' },
+            { id: 'm12', name: 'Breeze Cyan', bg: '#CFFAFE', body: '#06B6D4', belly: '#67E8F9', eyes: 3, horns: 'round' },
+            { id: 'm13', name: 'Peachy Keen', bg: '#FFEDD5', body: '#F97316', belly: '#FED7AA', eyes: 1, horns: 'ears' },
+            { id: 'm14', name: 'Minty Dot', bg: '#D1FAE5', body: '#10B981', belly: '#6EE7B7', eyes: 2, horns: 'antenna' },
+            { id: 'm15', name: 'Bubble Fuchsia', bg: '#FAE8FF', body: '#D946EF', belly: '#F0ABFC', eyes: 3, horns: 'pointy' },
+            { id: 'm16', name: 'Cobalt Chomper', bg: '#DBEAFE', body: '#2563EB', belly: '#93C5FD', eyes: 1, horns: 'round' },
+            { id: 'm17', name: 'Honey Bear', bg: '#FEF3C7', body: '#D97706', belly: '#FDE68A', eyes: 2, horns: 'ears' },
+            { id: 'm18', name: 'Coral Reef', bg: '#FEE2E2', body: '#EF4444', belly: '#FCA5A5', eyes: 3, horns: 'ears' },
+            { id: 'm19', name: 'Lagoon Sprout', bg: '#CCFBF1', body: '#0D9488', belly: '#99F6E4', eyes: 2, horns: 'pointy' },
+            { id: 'm20', name: 'Plum Drop', bg: '#F3E8FF', body: '#7E22CE', belly: '#E9D5FF', eyes: 1, horns: 'pointy' },
+            { id: 'm21', name: 'Lemon Zest', bg: '#FEF9C3', body: '#CA8A04', belly: '#FEF08A', eyes: 3, horns: 'round' },
+            { id: 'm22', name: 'Sky Hopper', bg: '#E0F2FE', body: '#0284C7', belly: '#BAE6FD', eyes: 2, horns: 'antenna' }
+        ];
+
+        // Custom Monster Builder Parts & Palettes
+        const MONSTER_PALETTES = [
+            { id: 'blue', name: 'Blue', bg: '#E0F2FE', body: '#2B90D9', belly: '#7DD3FC' },
+            { id: 'green', name: 'Green', bg: '#DCFCE7', body: '#4CD964', belly: '#86EFAC' },
+            { id: 'pink', name: 'Pink', bg: '#FCE7F3', body: '#FF5E7E', belly: '#F9A8D4' },
+            { id: 'purple', name: 'Purple', bg: '#F3E8FF', body: '#9B51E0', belly: '#D8B4FE' },
+            { id: 'orange', name: 'Orange', bg: '#FFEDD5', body: '#FF9500', belly: '#FDBA74' },
+            { id: 'teal', name: 'Teal', bg: '#CCFBF1', body: '#14B8A6', belly: '#5EEAD4' },
+            { id: 'yellow', name: 'Yellow', bg: '#FEF9C3', body: '#EAB308', belly: '#FEF08A' },
+            { id: 'red', name: 'Red', bg: '#FEE2E2', body: '#EF4444', belly: '#FCA5A5' },
+            { id: 'indigo', name: 'Indigo', bg: '#E0E7FF', body: '#6366F1', belly: '#A5B4FC' }
+        ];
+
+        const MONSTER_HORN_OPTIONS = [
+            { id: 'pointy', label: '⚡ Horns' },
+            { id: 'round', label: '🐻 Round' },
+            { id: 'ears', label: '🐰 Bunny' },
+            { id: 'antenna', label: '📡 Bopper' },
+            { id: 'crown', label: '👑 Crown' },
+            { id: 'none', label: '🥚 Smooth' }
+        ];
+
+        const MONSTER_EYE_OPTIONS = [
+            { id: 1, label: '👁️ 1 Cyclops' },
+            { id: 2, label: '👀 2 Classic' },
+            { id: 3, label: '👽 3 Alien' },
+            { id: 'happy', label: '😊 Happy' },
+            { id: 'star', label: '🤩 Starry' },
+            { id: 'glasses', label: '🤓 Specs' }
+        ];
+
+        const MONSTER_MOUTH_OPTIONS = [
+            { id: 'tooth', label: '🦷 1 Tooth' },
+            { id: 'grin', label: '😁 Big Grin' },
+            { id: 'fangs', label: '🧛 Fangs' },
+            { id: 'ooh', label: '😮 Surprised' },
+            { id: 'tongue', label: '😛 Silly' },
+            { id: 'cat', label: '🐱 Kitty' }
+        ];
+
+        const MONSTER_ACCESSORY_OPTIONS = [
+            { id: 'none', label: '✨ None' },
+            { id: 'bowtie', label: '🎀 Bowtie' },
+            { id: 'book', label: '📖 Book' },
+            { id: 'blush', label: '🌸 Rosy' },
+            { id: 'spots', label: '🐆 Spots' },
+            { id: 'hat', label: '🎩 Top Hat' }
+        ];
+
+        let customDraft = {
+            color: 'blue',
+            horns: 'pointy',
+            eyes: 2,
+            mouth: 'tooth',
+            accessory: 'none'
+        };
+
+        // Default Starter Data
+        const DEFAULT_DATA = {
+            students: [
+                { id: 's1', name: 'Leo M.', avatar: 'm1', booksRead: ['The Gruffalo', 'Charlotte\'s Web', 'Dog Man', 'Magic Tree House #1', 'The Bad Guys', 'Matilda', 'Charlie and the Chocolate Factory', 'Wild Robot', 'Diary of a Wimpy Kid', 'Mercy Watson', 'Frog and Toad'] },
+                { id: 's2', name: 'Mia K.', avatar: 'm3', booksRead: ['Matilda', 'The BFG', 'Ada Twist, Scientist', 'Rosie Revere, Engineer', 'Magic Tree House #2', 'Ivy & Bean', 'Junie B. Jones', 'The Giving Tree'] },
+                { id: 's3', name: 'Noah T.', avatar: 'm2', booksRead: ['Dog Man', 'Captain Underpants', 'National Geographic: Sharks', 'Where the Wild Things Are', 'The Cat in the Hat', 'Dragon Masters'] },
+                { id: 's4', name: 'Chloe R.', avatar: 'm4', booksRead: ['Magic Tree House #1', 'Unicorn Academy', 'The Very Hungry Caterpillar', 'Pete the Cat'] },
+                { id: 's5', name: 'Liam S.', avatar: 'm5', booksRead: ['National Geographic: Dinosaurs', 'The Bad Guys', 'Green Eggs and Ham'] },
+                { id: 's6', name: 'Zoe P.', avatar: 'm7', booksRead: ['Giraffes Can\'t Dance'] }
+            ],
+            library: [
+                { id: 'b1', title: 'The Wild Robot', author: 'Peter Brown', category: 'Adventure', color: 'bg-dojoBlue', emoji: '🤖' },
+                { id: 'b2', title: 'Matilda', author: 'Roald Dahl', category: 'Fantasy', color: 'bg-dojoPurple', emoji: '✨' },
+                { id: 'b3', title: 'Dog Man', author: 'Dav Pilkey', category: 'Funny Stories', color: 'bg-dojoOrange', emoji: '🐶' },
+                { id: 'b4', title: 'Ada Twist, Scientist', author: 'Andrea Beaty', category: 'Science & Animals', color: 'bg-dojoPink', emoji: '🔬' },
+                { id: 'b5', title: 'Magic Tree House: Dinosaurs', author: 'Mary Pope Osborne', category: 'Adventure', color: 'bg-dojoGreen', emoji: '🦖' },
+                { id: 'b6', title: 'Charlotte\'s Web', author: 'E.B. White', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🐷' },
+                { id: 'b7', title: 'The Bad Guys', author: 'Aaron Blabey', category: 'Funny Stories', color: 'bg-dojoPurple', emoji: '🐺' },
+                { id: 'b8', title: 'Dragon Masters', author: 'Tracey West', category: 'Fantasy', color: 'bg-dojoPink', emoji: '🐉' }
+            ]
+        };
+
+        let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+        // ==========================================
+        // 2. DATA PERSISTENCE (FIRESTORE) & HELPERS
+        // ==========================================
+        function updateSyncBadge(state, label) {
+            const dot = document.getElementById('sync-dot');
+            const text = document.getElementById('sync-text');
+            if (!dot || !text) return;
+
+            text.textContent = label;
+            if (state === 'online') {
+                dot.className = "w-2 h-2 rounded-full bg-dojoGreen";
+            } else if (state === 'offline') {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-dojoBlue animate-pulse";
+            }
+        }
+
+        async function initFirebaseSync() {
+            if (!isFirebaseConfigured) {
+                updateSyncBadge('offline', 'Demo Mode');
+                renderAll();
+                return;
+            }
+
+            try {
+                const app = initializeApp(rawFirebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST and await before any Firestore calls
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                // RULE 1: Strict public data path for shared classroom leaderboard & library
+                cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom', 'mainState');
+
+                onSnapshot(cloudDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        const remoteData = snapshot.data();
+                        appData = {
+                            students: Array.isArray(remoteData.students) ? remoteData.students : DEFAULT_DATA.students,
+                            library: Array.isArray(remoteData.library) ? remoteData.library : DEFAULT_DATA.library,
+                            schoolLogo: remoteData.schoolLogo || null
+                        };
+                    } else {
+                        // Seed initial starter class data on first run
+                        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                        saveData();
+                    }
+                    updateSyncBadge('online', 'Cloud Live');
+                    renderAll();
+                }, (error) => {
+                    console.error("Firestore listener error:", error);
+                    updateSyncBadge('offline', 'Sync Error');
+                    showToast("Cloud sync issue—check Firestore rules.", "error");
+                });
+            } catch (err) {
+                console.error("Firebase init failed:", err);
+                updateSyncBadge('offline', 'Offline Mode');
+                renderAll();
+            }
+        }
+
+        async function saveData() {
+            if (!db || !cloudDocRef || !currentUser) return;
+            try {
+                updateSyncBadge('syncing', 'Saving...');
+                await setDoc(cloudDocRef, {
+                    students: appData.students,
+                    library: appData.library,
+                    schoolLogo: appData.schoolLogo || null,
+                    updatedAt: Date.now()
+                });
+                updateSyncBadge('online', 'Cloud Live');
+            } catch (e) {
+                console.error("Could not save data to Firestore:", e);
+                updateSyncBadge('offline', 'Save Failed');
+                showToast("Could not save to cloud!", "error");
+            }
+        }
+
+        function openResetConfirmModal() {
+            if (!isAdmin) return;
+            openModal('modal-reset-confirm');
+        }
+
+        async function confirmResetDemoData() {
+            if (!isAdmin) return;
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            await saveData();
+            closeModal('modal-reset-confirm');
+            renderAll();
+            showToast("Reset to default class data!", "info");
+        }
+
+        function getAvatarSvg(avatarData) {
+            let m;
+            if (avatarData && typeof avatarData === 'object' && avatarData.custom) {
+                const pal = MONSTER_PALETTES.find(p => p.id === avatarData.color) || MONSTER_PALETTES[0];
+                m = {
+                    bg: pal.bg,
+                    body: pal.body,
+                    belly: pal.belly,
+                    horns: avatarData.horns || 'pointy',
+                    eyes: avatarData.eyes || 2,
+                    mouth: avatarData.mouth || 'tooth',
+                    accessory: avatarData.accessory || 'none'
+                };
+            } else {
+                const preset = MONSTER_AVATARS.find(item => item.id === avatarData) || MONSTER_AVATARS[0];
+                m = { ...preset, mouth: 'tooth', accessory: 'none' };
+            }
+            
+            // 1. Horns / Headgear
+            let hornsSvg = '';
+            if (m.horns === 'pointy') {
+                hornsSvg = `<polygon points="28,32 20,10 38,24" fill="#FBBF24"/><polygon points="72,32 80,10 62,24" fill="#FBBF24"/>`;
+            } else if (m.horns === 'round') {
+                hornsSvg = `<circle cx="28" cy="22" r="9" fill="${m.body}"/><circle cx="72" cy="22" r="9" fill="${m.body}"/>`;
+            } else if (m.horns === 'ears') {
+                hornsSvg = `<ellipse cx="24" cy="26" rx="8" ry="16" transform="rotate(-25 24 26)" fill="${m.body}"/><ellipse cx="76" cy="26" rx="8" ry="16" transform="rotate(25 76 26)" fill="${m.body}"/>`;
+            } else if (m.horns === 'antenna') {
+                hornsSvg = `<line x1="50" y1="22" x2="50" y2="6" stroke="${m.body}" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="6" r="6" fill="#FBBF24"/>`;
+            } else if (m.horns === 'crown') {
+                hornsSvg = `<polygon points="33,24 36,9 44,18 50,7 56,18 64,9 67,24" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>`;
+            }
+
+            // 2. Eyes
+            let eyesSvg = '';
+            if (m.eyes === 1) {
+                eyesSvg = `
+                    <circle cx="50" cy="46" r="14" fill="white"/>
+                    <circle cx="52" cy="46" r="7" fill="#1E293B"/>
+                    <circle cx="54" cy="43" r="2.5" fill="white"/>
+                `;
+            } else if (m.eyes === 3) {
+                eyesSvg = `
+                    <circle cx="33" cy="48" r="8" fill="white"/>
+                    <circle cx="34" cy="48" r="4" fill="#1E293B"/>
+                    <circle cx="50" cy="42" r="9" fill="white"/>
+                    <circle cx="50" cy="42" r="4.5" fill="#1E293B"/>
+                    <circle cx="67" cy="48" r="8" fill="white"/>
+                    <circle cx="66" cy="48" r="4" fill="#1E293B"/>
+                `;
+            } else if (m.eyes === 'happy') {
+                eyesSvg = `
+                    <path d="M 30 47 Q 38 38 46 47" stroke="#1E293B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M 54 47 Q 62 38 70 47" stroke="#1E293B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (m.eyes === 'star') {
+                eyesSvg = `
+                    <polygon points="38,36 41,43 48,43 42,48 44,55 38,50 32,55 34,48 28,43 35,43" fill="#FBBF24" stroke="#1E293B" stroke-width="1.5"/>
+                    <polygon points="62,36 65,43 72,43 66,48 68,55 62,50 56,55 58,48 52,43 59,43" fill="#FBBF24" stroke="#1E293B" stroke-width="1.5"/>
+                `;
+            } else if (m.eyes === 'glasses') {
+                eyesSvg = `
+                    <circle cx="38" cy="46" r="11" fill="white" stroke="#1E293B" stroke-width="3"/>
+                    <circle cx="40" cy="46" r="4.5" fill="#1E293B"/>
+                    <circle cx="62" cy="46" r="11" fill="white" stroke="#1E293B" stroke-width="3"/>
+                    <circle cx="60" cy="46" r="4.5" fill="#1E293B"/>
+                    <line x1="49" y1="46" x2="51" y2="46" stroke="#1E293B" stroke-width="3"/>
+                `;
+            } else {
+                eyesSvg = `
+                    <circle cx="38" cy="46" r="10" fill="white"/>
+                    <circle cx="40" cy="46" r="5" fill="#1E293B"/>
+                    <circle cx="41.5" cy="44" r="2" fill="white"/>
+                    <circle cx="62" cy="46" r="10" fill="white"/>
+                    <circle cx="60" cy="46" r="5" fill="#1E293B"/>
+                    <circle cx="61.5" cy="44" r="2" fill="white"/>
+                `;
+            }
+
+            // 3. Mouth
+            let mouthSvg = '';
+            if (m.mouth === 'grin') {
+                mouthSvg = `
+                    <path d="M 36 60 Q 50 75 64 60 Z" fill="#1E293B"/>
+                    <path d="M 39 61 L 61 61 L 59 65 L 41 65 Z" fill="white"/>
+                `;
+            } else if (m.mouth === 'fangs') {
+                mouthSvg = `
+                    <path d="M 37 62 Q 50 72 63 62" stroke="#1E293B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <polygon points="40,63 45,63 42.5,69" fill="white"/>
+                    <polygon points="55,63 60,63 57.5,69" fill="white"/>
+                `;
+            } else if (m.mouth === 'ooh') {
+                mouthSvg = `<ellipse cx="50" cy="64" rx="6" ry="8" fill="#1E293B"/>`;
+            } else if (m.mouth === 'tongue') {
+                mouthSvg = `
+                    <path d="M 38 61 Q 50 71 62 61" stroke="#1E293B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <path d="M 46 64 L 46 71 A 4 4 0 0 0 54 71 L 54 64 Z" fill="#FB7185"/>
+                `;
+            } else if (m.mouth === 'cat') {
+                mouthSvg = `
+                    <path d="M 40 62 Q 45 67 50 62 Q 55 67 60 62" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                `;
+            } else {
+                mouthSvg = `
+                    <path d="M 38 62 Q 50 73 62 62" stroke="#1E293B" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <polygon points="43,64 47,64 45,69" fill="white"/>
+                `;
+            }
+
+            // 4. Fun Extras / Accessories
+            let extraBackSvg = '';
+            let extraFrontSvg = '';
+            if (m.accessory === 'spots') {
+                extraBackSvg = `
+                    <circle cx="28" cy="36" r="4" fill="${m.belly}" opacity="0.6"/>
+                    <circle cx="72" cy="38" r="4.5" fill="${m.belly}" opacity="0.6"/>
+                    <circle cx="27" cy="68" r="3.5" fill="${m.belly}" opacity="0.6"/>
+                    <circle cx="73" cy="66" r="4" fill="${m.belly}" opacity="0.6"/>
+                `;
+            } else if (m.accessory === 'blush') {
+                extraFrontSvg = `
+                    <ellipse cx="29" cy="56" rx="5" ry="3" fill="#FB7185" opacity="0.7"/>
+                    <ellipse cx="71" cy="56" rx="5" ry="3" fill="#FB7185" opacity="0.7"/>
+                `;
+            } else if (m.accessory === 'bowtie') {
+                extraFrontSvg = `
+                    <polygon points="50,77 40,72 40,82" fill="#F43F5E"/>
+                    <polygon points="50,77 60,72 60,82" fill="#F43F5E"/>
+                    <circle cx="50" cy="77" r="2.5" fill="#FBBF24"/>
+                `;
+            } else if (m.accessory === 'book') {
+                extraFrontSvg = `
+                    <rect x="36" y="72" width="28" height="16" rx="3" fill="#2563EB" stroke="white" stroke-width="1.5"/>
+                    <line x1="50" y1="72" x2="50" y2="88" stroke="white" stroke-width="1.5"/>
+                `;
+            } else if (m.accessory === 'hat') {
+                extraFrontSvg = `
+                    <rect x="33" y="19" width="34" height="5" rx="2.5" fill="#1E293B"/>
+                    <rect x="39" y="6" width="22" height="14" rx="3" fill="#1E293B"/>
+                    <rect x="39" y="15" width="22" height="3" fill="#FBBF24"/>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 100 100" class="w-full h-full rounded-full shadow-inner" style="background-color: ${m.bg}">
+                    ${hornsSvg}
+                    <!-- Monster Body -->
+                    <rect x="20" y="22" width="60" height="68" rx="30" fill="${m.body}"/>
+                    ${extraBackSvg}
+                    <!-- Belly -->
+                    <ellipse cx="50" cy="74" rx="19" ry="12" fill="${m.belly}" opacity="0.75"/>
+                    <!-- Eyes -->
+                    ${eyesSvg}
+                    <!-- Mouth -->
+                    ${mouthSvg}
+                    <!-- Front Accessory -->
+                    ${extraFrontSvg}
+                </svg>
+            `;
+        }
+
+        function getStudentTierInfo(bookCount) {
+            let currentTier = TIERS[0];
+            let nextTier = null;
+
+            for (let i = 0; i < TIERS.length; i++) {
+                if (bookCount >= TIERS[i].minBooks) {
+                    currentTier = TIERS[i];
+                    nextTier = TIERS[i + 1] || null;
+                }
+            }
+
+            let progressPercent = 100;
+            let booksToNext = 0;
+
+            if (nextTier) {
+                const range = nextTier.minBooks - currentTier.minBooks;
+                const currentInTier = bookCount - currentTier.minBooks;
+                progressPercent = Math.min(100, Math.round((currentInTier / range) * 100));
+                booksToNext = nextTier.minBooks - bookCount;
+            }
+
+            return { currentTier, nextTier, progressPercent, booksToNext };
+        }
+
+        function getSortedStudents() {
+            return [...appData.students].sort((a, b) => b.booksRead.length - a.booksRead.length);
+        }
+
+        // ==========================================
+        // 3. UI RENDERING FUNCTIONS
+        // ==========================================
+        function renderAll() {
+            renderBrandLogo();
+            renderTiers();
+            renderPodium();
+            renderStudentsGrid();
+            renderLibrary();
+            updateAdminUI();
+        }
+
+        function renderBrandLogo() {
+            const wrapper = document.getElementById('brand-logo-wrapper');
+            const defaultIcon = document.getElementById('brand-default-icon');
+            const customImg = document.getElementById('brand-custom-logo');
+            const editBadge = document.getElementById('brand-logo-edit-badge');
+
+            if (appData.schoolLogo) {
+                defaultIcon.classList.add('hidden');
+                customImg.src = appData.schoolLogo;
+                customImg.classList.remove('hidden');
+                wrapper.classList.remove('bg-dojoBlue', 'text-white');
+                wrapper.classList.add('bg-white', 'border-2', 'border-slate-200');
+            } else {
+                customImg.classList.add('hidden');
+                customImg.src = '';
+                defaultIcon.classList.remove('hidden');
+                wrapper.classList.add('bg-dojoBlue', 'text-white');
+                wrapper.classList.remove('bg-white', 'border-2', 'border-slate-200');
+            }
+
+            if (isAdmin) {
+                wrapper.classList.add('cursor-pointer');
+                editBadge.classList.remove('hidden');
+                editBadge.classList.add('flex');
+            } else {
+                wrapper.classList.remove('cursor-pointer');
+                editBadge.classList.add('hidden');
+                editBadge.classList.remove('flex');
+            }
+        }
+
+        function renderTiers() {
+            const container = document.getElementById('tiers-container');
+            container.innerHTML = TIERS.map((tier, index) => `
+                <div class="rounded-2xl p-3 border-2 ${tier.color} flex flex-col items-center text-center transition-transform hover:scale-105">
+                    <div class="text-2xl sm:text-3xl mb-1">${tier.icon}</div>
+                    <div class="font-display font-bold text-sm sm:text-base leading-tight">${tier.name}</div>
+                    <div class="text-xs font-extrabold opacity-80 mt-0.5">
+                        ${tier.minBooks === 0 ? 'Start (0 books)' : `${tier.minBooks}+ Books`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPodium() {
+            const sorted = getSortedStudents();
+            const container = document.getElementById('podium-container');
+            
+            if (sorted.length === 0) {
+                container.innerHTML = `<p class="text-slate-500 font-bold">Add students to start the competition!</p>`;
+                return;
+            }
+
+            // Order for visual podium: 2nd (left), 1st (center), 3rd (right)
+            const podiumOrder = [];
+            if (sorted[1]) podiumOrder.push({ student: sorted[1], rank: 2, medal: '🥈', height: 'sm:h-44', badgeBg: 'bg-slate-300 text-slate-800', border: 'border-slate-300' });
+            if (sorted[0]) podiumOrder.push({ student: sorted[0], rank: 1, medal: '🥇', height: 'sm:h-52', badgeBg: 'bg-dojoYellow text-slate-900', border: 'border-dojoYellow' });
+            if (sorted[2]) podiumOrder.push({ student: sorted[2], rank: 3, medal: '🥉', height: 'sm:h-40', badgeBg: 'bg-amber-600 text-white', border: 'border-amber-500' });
+
+            container.innerHTML = podiumOrder.map(item => {
+                const { student, rank, medal, height, badgeBg, border } = item;
+                const { currentTier } = getStudentTierInfo(student.booksRead.length);
+                return `
+                    <div onclick="openStudentDetails('${student.id}')" class="cursor-pointer w-full sm:w-52 bg-white rounded-3xl p-4 border-4 ${border} shadow-card flex flex-col items-center justify-between ${height} transition-transform hover:-translate-y-1 relative">
+                        <div class="absolute -top-4 px-3 py-0.5 rounded-full font-display font-bold text-sm shadow ${badgeBg}">
+                            ${medal} #${rank}
+                        </div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 mt-2">
+                            ${getAvatarSvg(student.avatar)}
+                        </div>
+                        <div class="text-center mt-2">
+                            <div class="font-display font-bold text-lg text-slate-800 leading-tight">${student.name}</div>
+                            <div class="text-xs font-extrabold text-dojoPurple">${currentTier.icon} ${currentTier.name}</div>
+                        </div>
+                        <div class="mt-2 bg-blue-50 text-dojoBlueDark font-display font-bold px-3 py-1 rounded-full text-sm">
+                            📚 ${student.booksRead.length} ${student.booksRead.length === 1 ? 'Book' : 'Books'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStudentsGrid() {
+            const sorted = getSortedStudents();
+            const grid = document.getElementById('students-grid');
+            const totalBooks = sorted.reduce((sum, s) => sum + s.booksRead.length, 0);
+            document.getElementById('total-class-books').textContent = `Total Class Books Read: ${totalBooks} 📚`;
+
+            grid.innerHTML = sorted.map((student, index) => {
+                const rank = index + 1;
+                const count = student.booksRead.length;
+                const { currentTier, nextTier, progressPercent, booksToNext } = getStudentTierInfo(count);
+
+                return `
+                    <div class="bg-white rounded-3xl p-5 border-4 border-slate-200 shadow-card flex flex-col justify-between transition-all hover:border-dojoBlue/60 relative">
+                        <!-- Top Row: Rank Badge & Admin Delete -->
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full font-display font-bold text-xs ${rank === 1 ? 'bg-dojoYellow text-slate-900' : 'bg-slate-100 text-slate-600'}">
+                                Rank #${rank}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${currentTier.color}">
+                                ${currentTier.icon} ${currentTier.name}
+                            </span>
+                        </div>
+
+                        <!-- Middle Row: Avatar & Name -->
+                        <div class="flex items-center gap-4 my-1">
+                            <div class="relative shrink-0">
+                                <div onclick="openStudentDetails('${student.id}')" class="w-20 h-20 cursor-pointer transition-transform hover:scale-105">
+                                    ${getAvatarSvg(student.avatar)}
+                                </div>
+                                <!-- Admin Edit Avatar Button -->
+                                ${isAdmin ? `
+                                    <button onclick="openAvatarModal('${student.id}')" title="Change Monster Avatar" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-dojoPurple text-white shadow-md hover:bg-dojoPurpleDark flex items-center justify-center text-sm border-2 border-white transition-transform hover:scale-110">
+                                        🎨
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <h4 onclick="openStudentDetails('${student.id}')" class="font-display font-bold text-xl text-slate-800 truncate cursor-pointer hover:text-dojoBlue">
+                                    ${student.name}
+                                </h4>
+                                <div class="text-2xl font-display font-bold text-dojoBlue">
+                                    ${count} <span class="text-sm font-body font-bold text-slate-500">${count === 1 ? 'book read' : 'books read'}</span>
+                                </div>
+                                <button onclick="openStudentDetails('${student.id}')" class="text-xs font-bold text-slate-400 hover:text-dojoPurple underline mt-0.5">
+                                    View reading log →
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tier Progress Bar -->
+                        <div class="mt-4 bg-slate-100 rounded-2xl p-3">
+                            <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                                <span class="text-slate-600">${nextTier ? `Next: ${nextTier.icon} ${nextTier.name}` : '🎉 Max Tier Unlocked!'}</span>
+                                <span class="text-dojoPurple">${nextTier ? `${booksToNext} more to go!` : 'Legend!'}</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                                <div class="h-full rounded-full ${currentTier.barColor} transition-all duration-500" style="width: ${progressPercent}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Admin Quick Actions -->
+                        ${isAdmin ? `
+                            <div class="mt-4 pt-3 border-t-2 border-slate-100 flex gap-2">
+                                <button onclick="openLogBookModal('${student.id}')" class="flex-1 py-2 px-3 rounded-xl font-display font-semibold text-sm bg-dojoGreen text-white shadow-[0_4px_0_#36B34B] hover:bg-dojoGreenDark active:translate-y-0.5 transition-all">
+                                    + Log Book
+                                </button>
+                                <button onclick="openAvatarModal('${student.id}')" class="py-2 px-3 rounded-xl font-display font-semibold text-sm bg-purple-100 text-dojoPurple hover:bg-purple-200 transition-all">
+                                    Avatar
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLibrary() {
+            const grid = document.getElementById('books-grid');
+            const filteredBooks = currentLibraryFilter === 'All' 
+                ? appData.library 
+                : appData.library.filter(b => b.category === currentLibraryFilter);
+
+            if (filteredBooks.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 font-bold">No books in this category yet!</div>`;
+                return;
+            }
+
+            grid.innerHTML = filteredBooks.map(book => `
+                <div class="bg-slate-50 rounded-3xl p-4 border-4 border-slate-200 flex flex-col justify-between hover:border-dojoBlue transition-all relative group">
+                    ${isAdmin ? `
+                        <button onclick="deleteBook('${book.id}')" title="Remove book" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-rose-100 text-rose-600 hover:bg-rose-500 hover:text-white font-bold text-xs flex items-center justify-center transition-colors">
+                            ✕
+                        </button>
+                    ` : ''}
+                    <div>
+                        <div class="w-full h-32 ${book.color || 'bg-dojoBlue'} rounded-2xl mb-3 flex items-center justify-center text-5xl shadow-inner text-white">
+                            ${book.emoji || '📘'}
+                        </div>
+                        <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 mb-1.5">
+                            ${book.category}
+                        </span>
+                        <h4 class="font-display font-bold text-lg text-slate-800 leading-snug">${book.title}</h4>
+                        <p class="text-xs font-bold text-slate-500 mt-0.5">by ${book.author}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 4. NAVIGATION & ADMIN MODE LOGIC
+        // ==========================================
+        function switchTab(tab) {
+            currentTab = tab;
+            const viewLeaderboard = document.getElementById('view-leaderboard');
+            const viewLibrary = document.getElementById('view-library');
+            const tabLeaderboard = document.getElementById('tab-leaderboard');
+            const tabLibrary = document.getElementById('tab-library');
+
+            if (tab === 'leaderboard') {
+                viewLeaderboard.classList.remove('hidden');
+                viewLibrary.classList.add('hidden');
+                tabLeaderboard.className = "px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-dojoBlue text-white shadow-3d-blue active:translate-y-1 transition-all flex items-center gap-1.5";
+                tabLibrary.className = "px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-white text-slate-600 border-2 border-slate-200 shadow-3d-gray hover:bg-slate-50 active:translate-y-1 transition-all flex items-center gap-1.5";
+            } else {
+                viewLeaderboard.classList.add('hidden');
+                viewLibrary.classList.remove('hidden');
+                tabLibrary.className = "px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-dojoBlue text-white shadow-3d-blue active:translate-y-1 transition-all flex items-center gap-1.5";
+                tabLeaderboard.className = "px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-white text-slate-600 border-2 border-slate-200 shadow-3d-gray hover:bg-slate-50 active:translate-y-1 transition-all flex items-center gap-1.5";
+            }
+        }
+
+        function filterLibrary(category) {
+            currentLibraryFilter = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.textContent.includes(category) || (category === 'All' && btn.textContent.includes('All'))) {
+                    btn.className = "filter-btn active px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-dojoBlue text-white";
+                } else {
+                    btn.className = "filter-btn px-4 py-1.5 rounded-full font-display font-semibold text-sm bg-slate-100 text-slate-600 hover:bg-slate-200";
+                }
+            });
+            renderLibrary();
+        }
+
+        function toggleAdminAuth() {
+            if (isAdmin) {
+                isAdmin = false;
+                showToast("Exited Teacher Mode", "info");
+                renderAll();
+            } else {
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                openModal('modal-pin');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        }
+
+        function verifyPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('pin-input').value.trim();
+            if (entered === ADMIN_PIN) {
+                isAdmin = true;
+                closeModal('modal-pin');
+                showToast("Teacher Mode Unlocked! 🔓", "success");
+                renderAll();
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        }
+
+        function updateAdminUI() {
+            const adminBtn = document.getElementById('admin-btn');
+            const lockIcon = document.getElementById('admin-lock-icon');
+            const btnText = document.getElementById('admin-btn-text');
+            const banner = document.getElementById('admin-banner');
+            const libAddBtn = document.getElementById('library-add-book-btn');
+
+            if (isAdmin) {
+                adminBtn.className = "ml-1 sm:ml-2 px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-dojoPurple text-white shadow-3d-purple hover:bg-dojoPurpleDark active:translate-y-1 transition-all flex items-center gap-1.5";
+                lockIcon.textContent = "🔓";
+                btnText.textContent = "Exit Admin";
+                banner.classList.remove('hidden');
+                libAddBtn.classList.remove('hidden');
+            } else {
+                adminBtn.className = "ml-1 sm:ml-2 px-4 py-2 rounded-2xl font-display font-semibold text-sm sm:text-base bg-slate-800 text-white shadow-[0_5px_0_#0f172a] hover:bg-slate-700 active:translate-y-1 transition-all flex items-center gap-1.5";
+                lockIcon.textContent = "🔒";
+                btnText.textContent = "Teacher Mode";
+                banner.classList.add('hidden');
+                libAddBtn.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 5. ADMIN ACTIONS (AVATARS, BOOKS, STUDENTS)
+        // ==========================================
+        function handleBrandLogoClick() {
+            if (isAdmin) {
+                openSchoolLogoModal();
+            }
+        }
+
+        function openSchoolLogoModal() {
+            if (!isAdmin) return;
+            const previewDefault = document.getElementById('logo-preview-default');
+            const previewImg = document.getElementById('logo-preview-img');
+            const removeBtn = document.getElementById('remove-logo-btn');
+            document.getElementById('school-logo-input').value = '';
+
+            if (appData.schoolLogo) {
+                previewDefault.classList.add('hidden');
+                previewImg.src = appData.schoolLogo;
+                previewImg.classList.remove('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                previewImg.classList.add('hidden');
+                previewDefault.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+
+            openModal('modal-school-logo');
+        }
+
+        function handleSchoolLogoUpload(event) {
+            if (!isAdmin) return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Resize cleanly to a crisp 200x200 image so it saves reliably in localStorage
+                    const canvas = document.createElement('canvas');
+                    const size = 200;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    // Draw white background & fit image inside square preserving aspect ratio
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, size, size);
+                    const scale = Math.min(size / img.width, size / img.height);
+                    const w = img.width * scale;
+                    const h = img.height * scale;
+                    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+
+                    appData.schoolLogo = canvas.toDataURL('image/png');
+                    saveData();
+                    renderBrandLogo();
+                    openSchoolLogoModal();
+                    showToast("School logo updated! 🏫", "success");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSchoolLogo() {
+            if (!isAdmin) return;
+            delete appData.schoolLogo;
+            saveData();
+            renderBrandLogo();
+            openSchoolLogoModal();
+            showToast("Restored default book icon", "info");
+        }
+
+        function openAvatarModal(studentId) {
+            if (!isAdmin) return;
+            activeStudentIdForModal = studentId;
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            document.getElementById('avatar-student-name').textContent = student.name;
+            const grid = document.getElementById('avatar-picker-grid');
+
+            grid.innerHTML = MONSTER_AVATARS.map(m => {
+                const isSelected = typeof student.avatar === 'string' && student.avatar === m.id;
+                return `
+                    <button onclick="selectAvatar('${m.id}')" class="p-2 rounded-2xl border-4 ${isSelected ? 'border-dojoPurple bg-purple-50 scale-105' : 'border-slate-100 hover:border-slate-300'} flex flex-col items-center transition-all">
+                        <div class="w-14 h-14 mb-1">${getAvatarSvg(m.id)}</div>
+                        <span class="text-[11px] font-bold text-slate-700 text-center leading-tight">${m.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Initialize custom builder draft from current student avatar or preset
+            if (student.avatar && typeof student.avatar === 'object' && student.avatar.custom) {
+                customDraft = { ...student.avatar };
+                switchAvatarTab('custom');
+            } else {
+                const preset = MONSTER_AVATARS.find(item => item.id === student.avatar) || MONSTER_AVATARS[0];
+                const matchingPal = MONSTER_PALETTES.find(p => p.body === preset.body) || MONSTER_PALETTES[0];
+                customDraft = {
+                    custom: true,
+                    color: matchingPal.id,
+                    horns: preset.horns || 'pointy',
+                    eyes: preset.eyes || 2,
+                    mouth: 'tooth',
+                    accessory: 'none'
+                };
+                switchAvatarTab('presets');
+            }
+
+            renderCustomBuilderUI();
+            openModal('modal-avatar');
+        }
+
+        function switchAvatarTab(tab) {
+            const presetsPanel = document.getElementById('avatar-presets-panel');
+            const customPanel = document.getElementById('avatar-custom-panel');
+            const tabPresets = document.getElementById('avatar-tab-presets');
+            const tabCustom = document.getElementById('avatar-tab-custom');
+
+            if (tab === 'presets') {
+                presetsPanel.classList.remove('hidden');
+                customPanel.classList.add('hidden');
+                tabPresets.className = "flex-1 py-2 rounded-xl font-display font-semibold text-sm bg-white text-dojoPurple shadow-sm transition-all";
+                tabCustom.className = "flex-1 py-2 rounded-xl font-display font-semibold text-sm text-slate-600 hover:text-slate-800 transition-all";
+            } else {
+                presetsPanel.classList.add('hidden');
+                customPanel.classList.remove('hidden');
+                tabCustom.className = "flex-1 py-2 rounded-xl font-display font-semibold text-sm bg-white text-dojoPurple shadow-sm transition-all";
+                tabPresets.className = "flex-1 py-2 rounded-xl font-display font-semibold text-sm text-slate-600 hover:text-slate-800 transition-all";
+                renderCustomBuilderUI();
+            }
+        }
+
+        function renderCustomBuilderUI() {
+            document.getElementById('custom-monster-preview').innerHTML = getAvatarSvg({ custom: true, ...customDraft });
+
+            // Render Colors
+            document.getElementById('builder-colors').innerHTML = MONSTER_PALETTES.map(c => `
+                <button type="button" onclick="updateCustomPart('color', '${c.id}')" title="${c.name}"
+                    class="w-7 h-7 rounded-full border-2 transition-transform ${customDraft.color === c.id ? 'border-slate-800 scale-110 ring-2 ring-dojoPurple/40' : 'border-white shadow-sm hover:scale-105'}"
+                    style="background-color: ${c.body}">
+                </button>
+            `).join('');
+
+            // Render Horns
+            document.getElementById('builder-horns').innerHTML = MONSTER_HORN_OPTIONS.map(opt => `
+                <button type="button" onclick="updateCustomPart('horns', '${opt.id}')"
+                    class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.horns === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
+                    ${opt.label}
+                </button>
+            `).join('');
+
+            // Render Eyes
+            document.getElementById('builder-eyes').innerHTML = MONSTER_EYE_OPTIONS.map(opt => {
+                const valArg = typeof opt.id === 'number' ? opt.id : `'${opt.id}'`;
+                return `
+                    <button type="button" onclick="updateCustomPart('eyes', ${valArg})"
+                        class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.eyes === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
+                        ${opt.label}
+                    </button>
+                `;
+            }).join('');
+
+            // Render Mouths
+            document.getElementById('builder-mouths').innerHTML = MONSTER_MOUTH_OPTIONS.map(opt => `
+                <button type="button" onclick="updateCustomPart('mouth', '${opt.id}')"
+                    class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.mouth === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
+                    ${opt.label}
+                </button>
+            `).join('');
+
+            // Render Accessories
+            document.getElementById('builder-accessories').innerHTML = MONSTER_ACCESSORY_OPTIONS.map(opt => `
+                <button type="button" onclick="updateCustomPart('accessory', '${opt.id}')"
+                    class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.accessory === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
+                    ${opt.label}
+                </button>
+            `).join('');
+        }
+
+        function updateCustomPart(part, value) {
+            customDraft[part] = value;
+            renderCustomBuilderUI();
+        }
+
+        function randomizeCustomMonster() {
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)].id;
+            customDraft = {
+                custom: true,
+                color: pick(MONSTER_PALETTES),
+                horns: pick(MONSTER_HORN_OPTIONS),
+                eyes: pick(MONSTER_EYE_OPTIONS),
+                mouth: pick(MONSTER_MOUTH_OPTIONS),
+                accessory: pick(MONSTER_ACCESSORY_OPTIONS)
+            };
+            renderCustomBuilderUI();
+        }
+
+        function saveCustomMonster() {
+            if (!isAdmin || !activeStudentIdForModal) return;
+            const student = appData.students.find(s => s.id === activeStudentIdForModal);
+            if (student) {
+                student.avatar = { custom: true, ...customDraft };
+                saveData();
+                closeModal('modal-avatar');
+                renderAll();
+                showToast(`Saved ${student.name}'s custom monster! ✨`, "success");
+            }
+        }
+
+        function selectAvatar(avatarId) {
+            if (!isAdmin || !activeStudentIdForModal) return;
+            const student = appData.students.find(s => s.id === activeStudentIdForModal);
+            if (student) {
+                student.avatar = avatarId;
+                saveData();
+                openAvatarModal(student.id); // Refresh selection highlight
+                renderAll();
+                showToast(`Updated ${student.name}'s monster! 👾`, "success");
+            }
+        }
+
+        function openLogBookModal(studentId) {
+            if (!isAdmin) return;
+            activeStudentIdForModal = studentId;
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            document.getElementById('log-student-name').textContent = student.name;
+            document.getElementById('log-custom-book').value = '';
+
+            const select = document.getElementById('log-book-select');
+            select.innerHTML = `<option value="">-- Choose a library book --</option>` + 
+                appData.library.map(b => `<option value="${b.title}">${b.title} (${b.author})</option>`).join('');
+
+            openModal('modal-log-book');
+        }
+
+        function submitLogBook(e) {
+            e.preventDefault();
+            if (!isAdmin || !activeStudentIdForModal) return;
+
+            const student = appData.students.find(s => s.id === activeStudentIdForModal);
+            const selectedBook = document.getElementById('log-book-select').value;
+            const customBook = document.getElementById('log-custom-book').value.trim();
+            const bookTitle = customBook || selectedBook;
+
+            if (!bookTitle) {
+                showToast("Please select or enter a book title!", "error");
+                return;
+            }
+
+            const oldTier = getStudentTierInfo(student.booksRead.length).currentTier;
+            student.booksRead.push(bookTitle);
+            const newTier = getStudentTierInfo(student.booksRead.length).currentTier;
+
+            saveData();
+            closeModal('modal-log-book');
+            renderAll();
+
+            // Celebrate with confetti!
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+            }
+
+            if (newTier.id !== oldTier.id) {
+                showToast(`🎉 LEVEL UP! ${student.name} unlocked ${newTier.icon} ${newTier.name}!`, "success");
+            } else {
+                showToast(`Awesome! Logged "${bookTitle}" for ${student.name}! 🌟`, "success");
+            }
+        }
+
+        function openAddBookModal() {
+            if (!isAdmin) return;
+            document.getElementById('new-book-title').value = '';
+            document.getElementById('new-book-author').value = '';
+            openModal('modal-add-book');
+        }
+
+        function submitNewBook(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const title = document.getElementById('new-book-title').value.trim();
+            const author = document.getElementById('new-book-author').value.trim();
+            const category = document.getElementById('new-book-category').value;
+            const color = document.getElementById('new-book-color').value;
+
+            const categoryEmojis = {
+                'Adventure': '🗺️',
+                'Fantasy': '🦄',
+                'Science & Animals': '🦉',
+                'Funny Stories': '😂'
+            };
+
+            appData.library.unshift({
+                id: 'b_' + Date.now(),
+                title,
+                author,
+                category,
+                color,
+                emoji: categoryEmojis[category] || '📘'
+            });
+
+            saveData();
+            closeModal('modal-add-book');
+            renderLibrary();
+            showToast(`Added "${title}" to the Class Library! 📚`, "success");
+        }
+
+        function deleteBook(bookId) {
+            if (!isAdmin) return;
+            appData.library = appData.library.filter(b => b.id !== bookId);
+            saveData();
+            renderLibrary();
+            showToast("Removed book from library", "info");
+        }
+
+        function openAddStudentModal() {
+            if (!isAdmin) return;
+            document.getElementById('new-student-name').value = '';
+            openModal('modal-add-student');
+        }
+
+        function submitNewStudent(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+
+            const name = document.getElementById('new-student-name').value.trim();
+            if (!name) return;
+
+            const randomMonster = MONSTER_AVATARS[Math.floor(Math.random() * MONSTER_AVATARS.length)].id;
+
+            appData.students.push({
+                id: 's_' + Date.now(),
+                name,
+                avatar: randomMonster,
+                booksRead: []
+            });
+
+            saveData();
+            closeModal('modal-add-student');
+            renderAll();
+            showToast(`Welcome to the club, ${name}! 🎒`, "success");
+        }
+
+        // ==========================================
+        // 6. STUDENT READING LOG MODAL (PUBLIC)
+        // ==========================================
+        function openStudentDetails(studentId) {
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const { currentTier } = getStudentTierInfo(student.booksRead.length);
+
+            document.getElementById('detail-avatar').innerHTML = getAvatarSvg(student.avatar);
+            document.getElementById('detail-name').textContent = student.name;
+            document.getElementById('detail-tier-badge').textContent = `${currentTier.icon} ${currentTier.name}`;
+            document.getElementById('detail-count').textContent = student.booksRead.length;
+
+            const list = document.getElementById('detail-books-list');
+            if (student.booksRead.length === 0) {
+                list.innerHTML = `<p class="text-sm font-semibold text-slate-400 text-center py-6">No books logged yet. Keep reading! 📖</p>`;
+            } else {
+                list.innerHTML = student.booksRead.slice().reverse().map((book, idx) => `
+                    <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-2xl border-2 border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-lg">📗</span>
+                            <span class="font-bold text-slate-700 text-sm">${book}</span>
+                        </div>
+                        <span class="text-xs font-extrabold text-dojoGreenDark bg-green-100 px-2 py-0.5 rounded-full">Finished!</span>
+                    </div>
+                `).join('');
+            }
+
+            openModal('modal-student-details');
+        }
+
+        // ==========================================
+        // 7. MODAL & TOAST UTILITIES
+        // ==========================================
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-dojoGreen text-white border-dojoGreenDark',
+                error: 'bg-dojoPink text-white border-dojoPinkDark',
+                info: 'bg-slate-800 text-white border-slate-950'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-5 py-3 rounded-2xl font-display font-semibold text-sm shadow-xl border-b-4 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Expose functions to global window scope for inline HTML onclick handlers
+        Object.assign(window, {
+            switchTab,
+            filterLibrary,
+            toggleAdminAuth,
+            verifyPin,
+            handleBrandLogoClick,
+            openSchoolLogoModal,
+            handleSchoolLogoUpload,
+            removeSchoolLogo,
+            openAvatarModal,
+            switchAvatarTab,
+            updateCustomPart,
+            randomizeCustomMonster,
+            saveCustomMonster,
+            selectAvatar,
+            openLogBookModal,
+            submitLogBook,
+            openAddBookModal,
+            submitNewBook,
+            deleteBook,
+            openAddStudentModal,
+            submitNewStudent,
+            openStudentDetails,
+            openResetConfirmModal,
+            confirmResetDemoData,
+            openModal,
+            closeModal
+        });
+
+        // Initialize App & Cloud Sync on Window Load
+        window.onload = function() {
+            renderAll();
+            initFirebaseSync();
+        };
+    </script>
+</body>
+</html>
