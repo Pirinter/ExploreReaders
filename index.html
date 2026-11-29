@@ -122,11 +122,11 @@
     <!-- Main Content Area -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
-    	 <!-- Tier Legend / Roadmap (Minimized by default, click to expand) -->
+        <!-- Tier Legend / Roadmap (Minimized by default, click to expand) -->
         <section class="mb-6 sm:mb-8 bg-white rounded-3xl p-4 sm:p-5 border-4 border-slate-200 shadow-card transition-all">
             <button type="button" onclick="toggleTiersSection()" aria-expanded="false" id="tiers-toggle-btn" class="w-full flex items-center justify-between gap-2 text-left focus:outline-none group">
                 <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
-                    <span> Reader Tiers & Badges
+                    <span>🌟</span> Reader Tiers & Badges
                 </h2>
                 <div class="flex items-center gap-2">
                     <span id="tiers-toggle-label" class="text-xs font-extrabold uppercase tracking-wider text-dojoPurple bg-purple-50 group-hover:bg-purple-100 px-3 py-1 rounded-full transition-colors">
@@ -141,7 +141,7 @@
                 <!-- Tiers rendered dynamically by JS -->
             </div>
         </section>
- 
+
         <!-- VIEW 1: LEADERBOARD & STUDENTS -->
         <section id="view-leaderboard" class="space-y-6">
             <!-- Top 3 Podium -->
@@ -158,7 +158,7 @@
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
-                        <span> All Class Readers
+                        <span>👾</span> All Class Readers
                     </h3>
                     <div class="text-sm font-bold text-slate-500" id="total-class-books">
                         Total Class Books Read: 0
@@ -215,11 +215,11 @@
                 </div>
                 <h3 class="font-display text-2xl font-bold text-slate-800">Teacher Mode</h3>
                 <p class="text-sm font-semibold text-slate-500 mt-1">Enter the teacher PIN to edit students, avatars, and books.</p>
-                <p class="text-xs font-bold text-dojoBlue mt-1 bg-blue-50 inline-block px-3 py-1 rounded-full">Demo PIN: easy</p>
+                <p class="text-xs font-bold text-dojoBlue mt-1 bg-blue-50 inline-block px-3 py-1 rounded-full">PIN: 0800</p>
             </div>
             <form onsubmit="verifyPin(event)" class="space-y-4">
                 <input type="password" id="pin-input" maxlength="6" placeholder="••••" class="w-full text-center text-3xl tracking-widest font-display font-bold py-3 px-4 rounded-2xl border-4 border-slate-200 focus:border-dojoPurple focus:outline-none" required>
-                <p id="pin-error" class="text-dojoPink text-center text-sm font-bold hidden">Oops! Wrong PIN. Try 1234.</p>
+                <p id="pin-error" class="text-dojoPink text-center text-sm font-bold hidden">Oops! Wrong PIN. Try again.</p>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeModal('modal-pin')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
                         Cancel
@@ -502,6 +502,27 @@
         </div>
     </div>
 
+    <!-- MODAL 9: Delete Student Confirmation (Admin Only) -->
+    <div id="modal-delete-student" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-slate-200 shadow-2xl text-center">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 border-2 border-rose-200">
+                🗑️
+            </div>
+            <h3 class="font-display text-2xl font-bold text-slate-800">Remove Student?</h3>
+            <p class="text-sm font-semibold text-slate-500 mt-2 mb-6">
+                Are you sure you want to remove <span id="delete-student-name" class="text-slate-800 font-extrabold">this student</span> and their reading log from the leaderboard?
+            </p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeModal('modal-delete-student')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                    Cancel
+                </button>
+                <button type="button" onclick="confirmDeleteStudent()" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoPink text-white shadow-3d-pink hover:bg-dojoPinkDark active:translate-y-1 transition-all">
+                    Yes, Remove
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -510,16 +531,14 @@
         // ==========================================
         // 0. FIREBASE CLOUD SETUP (GITHUB PAGES READY)
         // ==========================================
-        // When hosting on GitHub Pages, replace the fallback object below with your own
-        // Firebase Web App config from Firebase Console -> Project Settings -> Your Apps:
         const GITHUB_FALLBACK_FIREBASE_CONFIG = {
-        	apiKey: "AIzaSyD1WQsHuY_SWgSMu-7q-pFw1eydtQsCGCU",
-  		authDomain: "explorereaders.firebaseapp.com",
-		projectId: "explorereaders",
-  		storageBucket: "explorereaders.firebasestorage.app",
-  		messagingSenderId: "915316240823",
-  		appId: "1:915316240823:web:eeadc8d8f9200d9144b832",
-  		measurementId: "G-Q07ZXWYXTM"
+            apiKey: "AIzaSyD1WQsHuY_SWgSMu-7q-pFw1eydtQsCGCU",
+            authDomain: "explorereaders.firebaseapp.com",
+            projectId: "explorereaders",
+            storageBucket: "explorereaders.firebasestorage.app",
+            messagingSenderId: "915316240823",
+            appId: "1:915316240823:web:eeadc8d8f9200d9144b832",
+            measurementId: "G-Q07ZXWYXTM"
         };
 
         const rawFirebaseConfig = typeof __firebase_config !== 'undefined'
@@ -542,6 +561,7 @@
         let currentTab = 'leaderboard';
         let currentLibraryFilter = 'All';
         let activeStudentIdForModal = null;
+        let studentIdToDelete = null;
 
         // Tiers unlocked by number of books read
         const TIERS = [
@@ -637,61 +657,54 @@
 
         // Default Starter Data
         const DEFAULT_DATA = {
-           students: [
-                // { id: 's1', name: 'Bella', avatar: 'm1'},
-                // { id: 's2', name: 'Anna', avatar: 'm3', booksRead: ['Matilda', 'The BFG', 'Ada Twist, Scientist', 'Rosie Revere, Engineer', 'Magic Tree House #2', 'Ivy & Bean', 'Junie B. Jones', 'The Giving Tree'] },
-                // { id: 's3', name: 'Sunny', avatar: 'm2', booksRead: ['Dog Man', 'Captain Underpants', 'National Geographic: Sharks', 'Where the Wild Things Are', 'The Cat in the Hat', 'Dragon Masters'] },
-                // { id: 's4', name: 'Lily', avatar: 'm4', booksRead: ['Magic Tree House #1', 'Unicorn Academy', 'The Very Hungry Caterpillar', 'Pete the Cat'] },
-                // { id: 's5', name: 'Gia Han', avatar: 'm5', booksRead: ['National Geographic: Dinosaurs', 'The Bad Guys', 'Green Eggs and Ham'] },
-                // { id: 's6', name: 'Nick', avatar: 'm7', booksRead: ['Giraffes Can\'t Dance'] }
-            ], 
+            students: [],
             library: [
-                { id: 'b1', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🐕' },
-{ id: 'b2', title: "The Adventure of the Devil's Foot", author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🔍' },
-{ id: 'b3', title: 'The Adventure of the Dancing Men', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🕺' },
-{ id: 'b4', title: 'The Adventure of the Dying Detective', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🕵️' },
-{ id: 'b5', title: "The Adventure of the Lion's Mane", author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🦁' },
-{ id: 'b6', title: 'The Adventure of the Creeping Man', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🧐' },
-{ id: 'b7', title: 'The Adventure of the Solitary Cyclist', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🚲' },
-{ id: 'b8', title: 'The Adventure of the Empty House', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '🏚️' },
-{ id: 'b9', title: 'The Adventure of the Second Stain', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '📜' },
-{ id: 'b10', title: 'The Adventure of the Beryl Coronet', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoSlate', emoji: '👑' },
-{ id: 'b11', title: 'Magic Adventures: The Dark Woods (Book 3)', author: 'Various Authors', category: 'Adventure', color: 'bg-dojoForest', emoji: '🌲' },
-{ id: 'b12', title: "Magic Adventures: Dark's Africa (Book 4)", author: 'Various Authors', category: 'Adventure', color: 'bg-dojoAmber', emoji: '🌍' },
-{ id: 'b13', title: 'Magic Adventures: Dark Ice (Book 5)', author: 'Various Authors', category: 'Adventure', color: 'bg-dojoBlue', emoji: '🧊' },
-{ id: 'b14', title: "Magic Adventures: Olivia's Big Fight (Book 6)", author: 'Various Authors', category: 'Adventure', color: 'bg-dojoRed', emoji: '⚔️' },
-{ id: 'b15', title: 'Science Comics: Bridges (Engineering Masterpieces)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoBlue', emoji: '🌉' },
-{ id: 'b16', title: 'Science Comics: Computers (How Digital Hardware Works)', author: 'Jerzy Drozd & H.L. Ross', category: 'Science', color: 'bg-dojoIndigo', emoji: '💻' },
-{ id: 'b17', title: 'Science Comics: Dinosaurs (Fossils and Feathers)', author: 'MK Reed & Joe Flood', category: 'Science', color: 'bg-dojoForest', emoji: '🦕' },
-{ id: 'b18', title: 'Science Comics: Whales (Diving into the Unknown)', author: 'Casey Zakroff & Pat Lewis', category: 'Science', color: 'bg-dojoBlue', emoji: '🐋' },
-{ id: 'b19', title: 'Science Comics: Birds of Prey (Terrifying Talons)', author: 'Joe Flood', category: 'Science', color: 'bg-dojoAmber', emoji: '🦅' },
-{ id: 'b20', title: 'Science Comics: Deep-Sea Creatures (Adapting to the Abyss)', author: 'Rosemary Mosco & Jon Chad', category: 'Science', color: 'bg-dojoNavy', emoji: '🦑' },
-{ id: 'b21', title: 'Science Comics: Human Spaceflight (Rockets and Rivalry)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoIndigo', emoji: '👨‍🚀' },
-{ id: 'b22', title: 'Science Comics: Coral Reefs (Cities of the Ocean)', author: 'Maris Wicks', category: 'Science', color: 'bg-dojoTeal', emoji: '🪸' },
-{ id: 'b23', title: 'Science Comics: Elephants (Living Large)', author: 'Jody Houser & Joe Flood', category: 'Science', color: 'bg-dojoSlate', emoji: '🐘' },
-{ id: 'b24', title: 'Science Comics: Frogs (Awesome Amphibians)', author: 'Lizzy Duncan', category: 'Science', color: 'bg-dojoForest', emoji: '🐸' },
-{ id: 'b25', title: 'Science Comics: The Periodic Table of Elements (Understanding the Building Blocks of Everything)', author: 'Jon Chad', category: 'Science', color: 'bg-dojoPurple', emoji: '⚛️' },
-{ id: 'b26', title: 'Science Comics: Electricity (Energy in Action)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoYellow', emoji: '⚡' },
-{ id: 'b27', title: 'Science Comics: Cars (Engines That Move You)', author: 'Dan Zettwoch', category: 'Science', color: 'bg-dojoRed', emoji: '🚗' },
-{ id: 'b28', title: 'Science Comics: Spiders (Worldwide Webs)', author: 'MK Reed & Jonathan Hill', category: 'Science', color: 'bg-dojoSlate', emoji: '🕷️' },
-{ id: 'b29', title: 'Science Comics: Rocks and Minerals (Geology from Caverns to the Cosmos)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoAmber', emoji: '🪨' },
-{ id: 'b30', title: 'Science Comics: Robots and Drones (Past, Present, and Future)', author: 'Mairghread Scott & Jacob Chabot', category: 'Science', color: 'bg-dojoBlue', emoji: '🤖' },
-{ id: 'b31', title: 'Science Comics: Solar System (Our Place in Space)', author: 'Rosemary Mosco & Jon Chad', category: 'Science', color: 'bg-dojoIndigo', emoji: '🪐' },
-{ id: 'b32', title: 'Science Comics: Plagues (The Microscopic Battlefield)', author: 'Falynn Koch', category: 'Science', color: 'bg-dojoForest', emoji: '🦠' },
-{ id: 'b33', title: 'Science Comics: Dogs (From Predator to Protector)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoAmber', emoji: '🐕' },
-{ id: 'b34', title: 'Science Comics: Wild Weather (Storms, Meteorology, and Climate)', author: 'MK Reed & Jonathan Hill', category: 'Science', color: 'bg-dojoTeal', emoji: '⛈️' },
-{ id: 'b35', title: "Science Comics: Sharks (Nature's Perfect Hunter)", author: 'Joe Flood', category: 'Science', color: 'bg-dojoBlue', emoji: '🦈' },
-{ id: 'b36', title: 'Science Comics: Polar Bears (Survival on the Ice)', author: 'Jason Viola & Zack Giallongo', category: 'Science', color: 'bg-dojoTeal', emoji: '🐻‍❄️' },
-{ id: 'b37', title: 'Science Comics: Trees (Kings of the Forest)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoForest', emoji: '🌳' },
-{ id: 'b38', title: 'Science Comics: The Digestive System (A Tour Through Your Guts)', author: 'Jason Viola & Zack Giallongo', category: 'Science', color: 'bg-dojoRed', emoji: '🩺' },
-{ id: 'b39', title: 'Science Comics: Flying Machines (How the Wright Brothers Soared)', author: 'Alison Wilgus & Molly Brooks', category: 'Science', color: 'bg-dojoBlue', emoji: '✈️' },
-{ id: 'b40', title: 'Science Comics: Rockets (Defying Gravity)', author: 'Anne Drozd & Jerzy Drozd', category: 'Science', color: 'bg-dojoRed', emoji: '🚀' },
-{ id: 'b41', title: 'Science Comics: Crows (Genius Birds)', author: 'Kyla Vanderklugt', category: 'Science', color: 'bg-dojoSlate', emoji: '🐦‍⬛' },
-{ id: 'b42', title: 'Science Comics: Volcanoes (Fire and Life)', author: 'Jon Chad', category: 'Science', color: 'bg-dojoRed', emoji: '🌋' },
-{ id: 'b43', title: 'Science Comics: Cats (Nature and Nurture)', author: 'Andy Hirsch', category: 'Science', color: 'bg-dojoAmber', emoji: '🐈' },
-{ id: 'b44', title: 'Science Comics: The Brain (The Ultimate Thinking Machine)', author: 'Tory Woollcott & Alex Graudins', category: 'Science', color: 'bg-dojoPurple', emoji: '🧠' },
-{ id: 'b45', title: 'Science Comics: Skyscrapers (The Heights of Engineering)', author: 'John Kerschbaum', category: 'Science', color: 'bg-dojoIndigo', emoji: '🏙️' },
-{ id: 'b46', title: 'Science Comics: Bats (Learning to Fly)', author: 'Falynn Koch', category: 'Science', color: 'bg-dojoSlate', emoji: '🦇' },
+                { id: 'b1', title: 'The Hound of the Baskervilles', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🐕' },
+                { id: 'b2', title: "The Adventure of the Devil's Foot", author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🔍' },
+                { id: 'b3', title: 'The Adventure of the Dancing Men', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🕺' },
+                { id: 'b4', title: 'The Adventure of the Dying Detective', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🕵️' },
+                { id: 'b5', title: "The Adventure of the Lion's Mane", author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🦁' },
+                { id: 'b6', title: 'The Adventure of the Creeping Man', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🧐' },
+                { id: 'b7', title: 'The Adventure of the Solitary Cyclist', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🚲' },
+                { id: 'b8', title: 'The Adventure of the Empty House', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '🏚️' },
+                { id: 'b9', title: 'The Adventure of the Second Stain', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '📜' },
+                { id: 'b10', title: 'The Adventure of the Beryl Coronet', author: 'Arthur Conan Doyle', category: 'Mystery', color: 'bg-dojoBlue', emoji: '👑' },
+                { id: 'b11', title: 'Magic Adventures: The Dark Woods (Book 3)', author: 'Various Authors', category: 'Adventure', color: 'bg-dojoGreen', emoji: '🌲' },
+                { id: 'b12', title: "Magic Adventures: Dark's Africa (Book 4)", author: 'Various Authors', category: 'Adventure', color: 'bg-dojoOrange', emoji: '🌍' },
+                { id: 'b13', title: 'Magic Adventures: Dark Ice (Book 5)', author: 'Various Authors', category: 'Adventure', color: 'bg-dojoBlue', emoji: '🧊' },
+                { id: 'b14', title: "Magic Adventures: Olivia's Big Fight (Book 6)", author: 'Various Authors', category: 'Adventure', color: 'bg-dojoPink', emoji: '⚔️' },
+                { id: 'b15', title: 'Science Comics: Bridges (Engineering Masterpieces)', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🌉' },
+                { id: 'b16', title: 'Science Comics: Computers (How Digital Hardware Works)', author: 'Jerzy Drozd & H.L. Ross', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '💻' },
+                { id: 'b17', title: 'Science Comics: Dinosaurs (Fossils and Feathers)', author: 'MK Reed & Joe Flood', category: 'Science & Animals', color: 'bg-dojoGreen', emoji: '🦕' },
+                { id: 'b18', title: 'Science Comics: Whales (Diving into the Unknown)', author: 'Casey Zakroff & Pat Lewis', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🐋' },
+                { id: 'b19', title: 'Science Comics: Birds of Prey (Terrifying Talons)', author: 'Joe Flood', category: 'Science & Animals', color: 'bg-dojoOrange', emoji: '🦅' },
+                { id: 'b20', title: 'Science Comics: Deep-Sea Creatures (Adapting to the Abyss)', author: 'Rosemary Mosco & Jon Chad', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🦑' },
+                { id: 'b21', title: 'Science Comics: Human Spaceflight (Rockets and Rivalry)', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '👨‍🚀' },
+                { id: 'b22', title: 'Science Comics: Coral Reefs (Cities of the Ocean)', author: 'Maris Wicks', category: 'Science & Animals', color: 'bg-dojoGreen', emoji: '🪸' },
+                { id: 'b23', title: 'Science Comics: Elephants (Living Large)', author: 'Jody Houser & Joe Flood', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🐘' },
+                { id: 'b24', title: 'Science Comics: Frogs (Awesome Amphibians)', author: 'Lizzy Duncan', category: 'Science & Animals', color: 'bg-dojoGreen', emoji: '🐸' },
+                { id: 'b25', title: 'Science Comics: The Periodic Table of Elements', author: 'Jon Chad', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '⚛️' },
+                { id: 'b26', title: 'Science Comics: Electricity (Energy in Action)', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoOrange', emoji: '⚡' },
+                { id: 'b27', title: 'Science Comics: Cars (Engines That Move You)', author: 'Dan Zettwoch', category: 'Science & Animals', color: 'bg-dojoPink', emoji: '🚗' },
+                { id: 'b28', title: 'Science Comics: Spiders (Worldwide Webs)', author: 'MK Reed & Jonathan Hill', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '🕷️' },
+                { id: 'b29', title: 'Science Comics: Rocks and Minerals', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoOrange', emoji: '🪨' },
+                { id: 'b30', title: 'Science Comics: Robots and Drones', author: 'Mairghread Scott & Jacob Chabot', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🤖' },
+                { id: 'b31', title: 'Science Comics: Solar System (Our Place in Space)', author: 'Rosemary Mosco & Jon Chad', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '🪐' },
+                { id: 'b32', title: 'Science Comics: Plagues (The Microscopic Battlefield)', author: 'Falynn Koch', category: 'Science & Animals', color: 'bg-dojoGreen', emoji: '🦠' },
+                { id: 'b33', title: 'Science Comics: Dogs (From Predator to Protector)', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoOrange', emoji: '🐕' },
+                { id: 'b34', title: 'Science Comics: Wild Weather', author: 'MK Reed & Jonathan Hill', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '⛈️' },
+                { id: 'b35', title: "Science Comics: Sharks (Nature's Perfect Hunter)", author: 'Joe Flood', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🦈' },
+                { id: 'b36', title: 'Science Comics: Polar Bears (Survival on the Ice)', author: 'Jason Viola & Zack Giallongo', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🐻‍❄️' },
+                { id: 'b37', title: 'Science Comics: Trees (Kings of the Forest)', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoGreen', emoji: '🌳' },
+                { id: 'b38', title: 'Science Comics: The Digestive System', author: 'Jason Viola & Zack Giallongo', category: 'Science & Animals', color: 'bg-dojoPink', emoji: '🩺' },
+                { id: 'b39', title: 'Science Comics: Flying Machines', author: 'Alison Wilgus & Molly Brooks', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '✈️' },
+                { id: 'b40', title: 'Science Comics: Rockets (Defying Gravity)', author: 'Anne Drozd & Jerzy Drozd', category: 'Science & Animals', color: 'bg-dojoPink', emoji: '🚀' },
+                { id: 'b41', title: 'Science Comics: Crows (Genius Birds)', author: 'Kyla Vanderklugt', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '🐦‍⬛' },
+                { id: 'b42', title: 'Science Comics: Volcanoes (Fire and Life)', author: 'Jon Chad', category: 'Science & Animals', color: 'bg-dojoPink', emoji: '🌋' },
+                { id: 'b43', title: 'Science Comics: Cats (Nature and Nurture)', author: 'Andy Hirsch', category: 'Science & Animals', color: 'bg-dojoOrange', emoji: '🐈' },
+                { id: 'b44', title: 'Science Comics: The Brain', author: 'Tory Woollcott & Alex Graudins', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '🧠' },
+                { id: 'b45', title: 'Science Comics: Skyscrapers', author: 'John Kerschbaum', category: 'Science & Animals', color: 'bg-dojoBlue', emoji: '🏙️' },
+                { id: 'b46', title: 'Science Comics: Bats (Learning to Fly)', author: 'Falynn Koch', category: 'Science & Animals', color: 'bg-dojoPurple', emoji: '🦇' }
             ]
         };
 
@@ -727,7 +740,6 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                // RULE 3: Authenticate FIRST and await before any Firestore calls
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     const cred = await signInWithCustomToken(auth, __initial_auth_token);
                     currentUser = cred.user;
@@ -738,19 +750,20 @@
 
                 if (!currentUser) return;
 
-                // RULE 1: Strict public data path for shared classroom leaderboard & library
                 cloudDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom', 'mainState');
 
                 onSnapshot(cloudDocRef, (snapshot) => {
                     if (snapshot.exists()) {
                         const remoteData = snapshot.data();
                         appData = {
-                            students: Array.isArray(remoteData.students) ? remoteData.students : DEFAULT_DATA.students,
+                            students: Array.isArray(remoteData.students) ? remoteData.students.map(s => ({
+                                ...s,
+                                booksRead: Array.isArray(s.booksRead) ? s.booksRead : []
+                            })) : DEFAULT_DATA.students,
                             library: Array.isArray(remoteData.library) ? remoteData.library : DEFAULT_DATA.library,
                             schoolLogo: remoteData.schoolLogo || null
                         };
                     } else {
-                        // Seed initial starter class data on first run
                         appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
                         saveData();
                     }
@@ -818,7 +831,6 @@
                 m = { ...preset, mouth: 'tooth', accessory: 'none' };
             }
             
-            // 1. Horns / Headgear
             let hornsSvg = '';
             if (m.horns === 'pointy') {
                 hornsSvg = `<polygon points="28,32 20,10 38,24" fill="#FBBF24"/><polygon points="72,32 80,10 62,24" fill="#FBBF24"/>`;
@@ -832,7 +844,6 @@
                 hornsSvg = `<polygon points="33,24 36,9 44,18 50,7 56,18 64,9 67,24" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>`;
             }
 
-            // 2. Eyes
             let eyesSvg = '';
             if (m.eyes === 1) {
                 eyesSvg = `
@@ -878,7 +889,6 @@
                 `;
             }
 
-            // 3. Mouth
             let mouthSvg = '';
             if (m.mouth === 'grin') {
                 mouthSvg = `
@@ -909,7 +919,6 @@
                 `;
             }
 
-            // 4. Fun Extras / Accessories
             let extraBackSvg = '';
             let extraFrontSvg = '';
             if (m.accessory === 'spots') {
@@ -946,16 +955,11 @@
             return `
                 <svg viewBox="0 0 100 100" class="w-full h-full rounded-full shadow-inner" style="background-color: ${m.bg}">
                     ${hornsSvg}
-                    <!-- Monster Body -->
                     <rect x="20" y="22" width="60" height="68" rx="30" fill="${m.body}"/>
                     ${extraBackSvg}
-                    <!-- Belly -->
                     <ellipse cx="50" cy="74" rx="19" ry="12" fill="${m.belly}" opacity="0.75"/>
-                    <!-- Eyes -->
                     ${eyesSvg}
-                    <!-- Mouth -->
                     ${mouthSvg}
-                    <!-- Front Accessory -->
                     ${extraFrontSvg}
                 </svg>
             `;
@@ -1034,7 +1038,7 @@
 
         function renderTiers() {
             const container = document.getElementById('tiers-container');
-            container.innerHTML = TIERS.map((tier, index) => `
+            container.innerHTML = TIERS.map(tier => `
                 <div class="rounded-2xl p-3 border-2 ${tier.color} flex flex-col items-center text-center transition-transform hover:scale-105">
                     <div class="text-2xl sm:text-3xl mb-1">${tier.icon}</div>
                     <div class="font-display font-bold text-sm sm:text-base leading-tight">${tier.name}</div>
@@ -1054,7 +1058,6 @@
                 return;
             }
 
-            // Order for visual podium: 2nd (left), 1st (center), 3rd (right)
             const podiumOrder = [];
             if (sorted[1]) podiumOrder.push({ student: sorted[1], rank: 2, medal: '🥈', height: 'sm:h-44', badgeBg: 'bg-slate-300 text-slate-800', border: 'border-slate-300' });
             if (sorted[0]) podiumOrder.push({ student: sorted[0], rank: 1, medal: '🥇', height: 'sm:h-52', badgeBg: 'bg-dojoYellow text-slate-900', border: 'border-dojoYellow' });
@@ -1089,6 +1092,11 @@
             const totalBooks = sorted.reduce((sum, s) => sum + s.booksRead.length, 0);
             document.getElementById('total-class-books').textContent = `Total Class Books Read: ${totalBooks} 📚`;
 
+            if (sorted.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 bg-white rounded-3xl border-4 border-slate-200 text-slate-400 font-bold">No students yet! Unlock Teacher Mode and click "+ Add Student" to get started.</div>`;
+                return;
+            }
+
             grid.innerHTML = sorted.map((student, index) => {
                 const rank = index + 1;
                 const count = student.booksRead.length;
@@ -1096,7 +1104,6 @@
 
                 return `
                     <div class="bg-white rounded-3xl p-5 border-4 border-slate-200 shadow-card flex flex-col justify-between transition-all hover:border-dojoBlue/60 relative">
-                        <!-- Top Row: Rank Badge & Admin Delete -->
                         <div class="flex items-center justify-between mb-3">
                             <span class="px-3 py-1 rounded-full font-display font-bold text-xs ${rank === 1 ? 'bg-dojoYellow text-slate-900' : 'bg-slate-100 text-slate-600'}">
                                 Rank #${rank}
@@ -1106,13 +1113,11 @@
                             </span>
                         </div>
 
-                        <!-- Middle Row: Avatar & Name -->
                         <div class="flex items-center gap-4 my-1">
                             <div class="relative shrink-0">
                                 <div onclick="openStudentDetails('${student.id}')" class="w-20 h-20 cursor-pointer transition-transform hover:scale-105">
                                     ${getAvatarSvg(student.avatar)}
                                 </div>
-                                <!-- Admin Edit Avatar Button -->
                                 ${isAdmin ? `
                                     <button onclick="openAvatarModal('${student.id}')" title="Change Monster Avatar" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-dojoPurple text-white shadow-md hover:bg-dojoPurpleDark flex items-center justify-center text-sm border-2 border-white transition-transform hover:scale-110">
                                         🎨
@@ -1132,7 +1137,6 @@
                             </div>
                         </div>
 
-                        <!-- Tier Progress Bar -->
                         <div class="mt-4 bg-slate-100 rounded-2xl p-3">
                             <div class="flex justify-between text-xs font-extrabold mb-1.5">
                                 <span class="text-slate-600">${nextTier ? `Next: ${nextTier.icon} ${nextTier.name}` : '🎉 Max Tier Unlocked!'}</span>
@@ -1143,7 +1147,6 @@
                             </div>
                         </div>
 
-                        <!-- Admin Quick Actions -->
                         ${isAdmin ? `
                             <div class="mt-4 pt-3 border-t-2 border-slate-100 flex gap-2">
                                 <button onclick="openLogBookModal('${student.id}')" class="flex-1 py-2 px-3 rounded-xl font-display font-semibold text-sm bg-dojoGreen text-white shadow-[0_4px_0_#36B34B] hover:bg-dojoGreenDark active:translate-y-0.5 transition-all">
@@ -1151,6 +1154,9 @@
                                 </button>
                                 <button onclick="openAvatarModal('${student.id}')" class="py-2 px-3 rounded-xl font-display font-semibold text-sm bg-purple-100 text-dojoPurple hover:bg-purple-200 transition-all">
                                     Avatar
+                                </button>
+                                <button onclick="openDeleteStudentModal('${student.id}')" title="Remove Student" class="py-2 px-2.5 rounded-xl font-display font-semibold text-sm bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-500 hover:text-white transition-all">
+                                    🗑️
                                 </button>
                             </div>
                         ` : ''}
@@ -1194,7 +1200,7 @@
         // ==========================================
         // 4. NAVIGATION & ADMIN MODE LOGIC
         // ==========================================
-		function toggleTiersSection() {
+        function toggleTiersSection() {
             const container = document.getElementById('tiers-container');
             const chevron = document.getElementById('tiers-chevron');
             const label = document.getElementById('tiers-toggle-label');
@@ -1215,7 +1221,7 @@
                 btn.setAttribute('aria-expanded', 'false');
             }
         }
-		
+        
         function switchTab(tab) {
             currentTab = tab;
             const viewLeaderboard = document.getElementById('view-leaderboard');
@@ -1335,14 +1341,12 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    // Resize cleanly to a crisp 200x200 image so it saves reliably in localStorage
                     const canvas = document.createElement('canvas');
                     const size = 200;
                     canvas.width = size;
                     canvas.height = size;
                     const ctx = canvas.getContext('2d');
 
-                    // Draw white background & fit image inside square preserving aspect ratio
                     ctx.fillStyle = '#FFFFFF';
                     ctx.fillRect(0, 0, size, size);
                     const scale = Math.min(size / img.width, size / img.height);
@@ -1389,7 +1393,6 @@
                 `;
             }).join('');
 
-            // Initialize custom builder draft from current student avatar or preset
             if (student.avatar && typeof student.avatar === 'object' && student.avatar.custom) {
                 customDraft = { ...student.avatar };
                 switchAvatarTab('custom');
@@ -1434,7 +1437,6 @@
         function renderCustomBuilderUI() {
             document.getElementById('custom-monster-preview').innerHTML = getAvatarSvg({ custom: true, ...customDraft });
 
-            // Render Colors
             document.getElementById('builder-colors').innerHTML = MONSTER_PALETTES.map(c => `
                 <button type="button" onclick="updateCustomPart('color', '${c.id}')" title="${c.name}"
                     class="w-7 h-7 rounded-full border-2 transition-transform ${customDraft.color === c.id ? 'border-slate-800 scale-110 ring-2 ring-dojoPurple/40' : 'border-white shadow-sm hover:scale-105'}"
@@ -1442,7 +1444,6 @@
                 </button>
             `).join('');
 
-            // Render Horns
             document.getElementById('builder-horns').innerHTML = MONSTER_HORN_OPTIONS.map(opt => `
                 <button type="button" onclick="updateCustomPart('horns', '${opt.id}')"
                     class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.horns === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
@@ -1450,7 +1451,6 @@
                 </button>
             `).join('');
 
-            // Render Eyes
             document.getElementById('builder-eyes').innerHTML = MONSTER_EYE_OPTIONS.map(opt => {
                 const valArg = typeof opt.id === 'number' ? opt.id : `'${opt.id}'`;
                 return `
@@ -1461,7 +1461,6 @@
                 `;
             }).join('');
 
-            // Render Mouths
             document.getElementById('builder-mouths').innerHTML = MONSTER_MOUTH_OPTIONS.map(opt => `
                 <button type="button" onclick="updateCustomPart('mouth', '${opt.id}')"
                     class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.mouth === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
@@ -1469,7 +1468,6 @@
                 </button>
             `).join('');
 
-            // Render Accessories
             document.getElementById('builder-accessories').innerHTML = MONSTER_ACCESSORY_OPTIONS.map(opt => `
                 <button type="button" onclick="updateCustomPart('accessory', '${opt.id}')"
                     class="py-1.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${customDraft.accessory === opt.id ? 'border-dojoPurple bg-purple-50 text-dojoPurple' : 'border-slate-100 bg-slate-50 text-slate-600 hover:border-slate-300'}">
@@ -1514,7 +1512,7 @@
             if (student) {
                 student.avatar = avatarId;
                 saveData();
-                openAvatarModal(student.id); // Refresh selection highlight
+                openAvatarModal(student.id);
                 renderAll();
                 showToast(`Updated ${student.name}'s monster! 👾`, "success");
             }
@@ -1558,7 +1556,6 @@
             closeModal('modal-log-book');
             renderAll();
 
-            // Celebrate with confetti!
             if (typeof confetti === 'function') {
                 confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
             }
@@ -1644,6 +1641,27 @@
             showToast(`Welcome to the club, ${name}! 🎒`, "success");
         }
 
+        function openDeleteStudentModal(studentId) {
+            if (!isAdmin) return;
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student) return;
+            studentIdToDelete = studentId;
+            document.getElementById('delete-student-name').textContent = student.name;
+            openModal('modal-delete-student');
+        }
+
+        async function confirmDeleteStudent() {
+            if (!isAdmin || !studentIdToDelete) return;
+            const student = appData.students.find(s => s.id === studentIdToDelete);
+            const removedName = student ? student.name : 'Student';
+            appData.students = appData.students.filter(s => s.id !== studentIdToDelete);
+            studentIdToDelete = null;
+            await saveData();
+            closeModal('modal-delete-student');
+            renderAll();
+            showToast(`Removed ${removedName} from the class.`, "info");
+        }
+
         // ==========================================
         // 6. STUDENT READING LOG MODAL (PUBLIC)
         // ==========================================
@@ -1662,18 +1680,41 @@
             if (student.booksRead.length === 0) {
                 list.innerHTML = `<p class="text-sm font-semibold text-slate-400 text-center py-6">No books logged yet. Keep reading! 📖</p>`;
             } else {
-                list.innerHTML = student.booksRead.slice().reverse().map((book, idx) => `
-                    <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-2xl border-2 border-slate-100">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-lg">📗</span>
-                            <span class="font-bold text-slate-700 text-sm">${book}</span>
+                const total = student.booksRead.length;
+                list.innerHTML = student.booksRead.slice().reverse().map((book, revIdx) => {
+                    const originalIndex = total - 1 - revIdx;
+                    return `
+                        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-2xl border-2 border-slate-100">
+                            <div class="flex items-center gap-2.5 min-w-0 pr-2">
+                                <span class="text-lg shrink-0">📗</span>
+                                <span class="font-bold text-slate-700 text-sm truncate">${book}</span>
+                            </div>
+                            ${isAdmin ? `
+                                <button onclick="removeBookFromStudent('${student.id}', ${originalIndex})" class="shrink-0 text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-500 hover:text-white border border-rose-200 px-2.5 py-1 rounded-full transition-colors">
+                                    Remove
+                                </button>
+                            ` : `
+                                <span class="shrink-0 text-xs font-extrabold text-dojoGreenDark bg-green-100 px-2 py-0.5 rounded-full">Finished!</span>
+                            `}
                         </div>
-                        <span class="text-xs font-extrabold text-dojoGreenDark bg-green-100 px-2 py-0.5 rounded-full">Finished!</span>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
 
             openModal('modal-student-details');
+        }
+
+        async function removeBookFromStudent(studentId, bookIndex) {
+            if (!isAdmin) return;
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student || bookIndex < 0 || bookIndex >= student.booksRead.length) return;
+
+            const removedTitle = student.booksRead[bookIndex];
+            student.booksRead.splice(bookIndex, 1);
+            await saveData();
+            renderAll();
+            openStudentDetails(studentId);
+            showToast(`Removed "${removedTitle}" from ${student.name}'s log.`, "info");
         }
 
         // ==========================================
@@ -1718,7 +1759,7 @@
         // Expose functions to global window scope for inline HTML onclick handlers
         Object.assign(window, {
             toggleTiersSection,
-			switchTab,
+            switchTab,
             filterLibrary,
             toggleAdminAuth,
             verifyPin,
@@ -1739,7 +1780,10 @@
             deleteBook,
             openAddStudentModal,
             submitNewStudent,
+            openDeleteStudentModal,
+            confirmDeleteStudent,
             openStudentDetails,
+            removeBookFromStudent,
             openResetConfirmModal,
             confirmResetDemoData,
             openModal,
