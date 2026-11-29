@@ -122,20 +122,25 @@
     <!-- Main Content Area -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
-        <!-- Tier Legend / Roadmap -->
-        <section class="mb-8 bg-white rounded-3xl p-4 sm:p-6 border-4 border-slate-200 shadow-card">
-            <div class="flex items-center justify-between mb-3">
+    	 <!-- Tier Legend / Roadmap (Minimized by default, click to expand) -->
+        <section class="mb-6 sm:mb-8 bg-white rounded-3xl p-4 sm:p-5 border-4 border-slate-200 shadow-card transition-all">
+            <button type="button" onclick="toggleTiersSection()" aria-expanded="false" id="tiers-toggle-btn" class="w-full flex items-center justify-between gap-2 text-left focus:outline-none group">
                 <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
                     <span>🌟</span> Reader Tiers & Badges
                 </h2>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
-                    Read more to level up!
-                </span>
-            </div>
-            <div id="tiers-container" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div class="flex items-center gap-2">
+                    <span id="tiers-toggle-label" class="text-xs font-extrabold uppercase tracking-wider text-dojoPurple bg-purple-50 group-hover:bg-purple-100 px-3 py-1 rounded-full transition-colors">
+                        Tap to view
+                    </span>
+                    <span id="tiers-chevron" class="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold transition-transform duration-200">
+                        ▼
+                    </span>
+                </div>
+            </button>
+            <div id="tiers-container" class="hidden grid-cols-2 sm:grid-cols-5 gap-3 mt-4 pt-3 border-t-2 border-slate-100">
                 <!-- Tiers rendered dynamically by JS -->
             </div>
-        </section>	
+        </section>
  
         <!-- VIEW 1: LEADERBOARD & STUDENTS -->
         <section id="view-leaderboard" class="space-y-6">
