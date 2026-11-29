@@ -1156,6 +1156,28 @@
         // ==========================================
         // 4. NAVIGATION & ADMIN MODE LOGIC
         // ==========================================
+		function toggleTiersSection() {
+            const container = document.getElementById('tiers-container');
+            const chevron = document.getElementById('tiers-chevron');
+            const label = document.getElementById('tiers-toggle-label');
+            const btn = document.getElementById('tiers-toggle-btn');
+
+            const isHidden = container.classList.contains('hidden');
+            if (isHidden) {
+                container.classList.remove('hidden');
+                container.classList.add('grid');
+                chevron.style.transform = 'rotate(180deg)';
+                label.textContent = 'Hide';
+                btn.setAttribute('aria-expanded', 'true');
+            } else {
+                container.classList.add('hidden');
+                container.classList.remove('grid');
+                chevron.style.transform = 'rotate(0deg)';
+                label.textContent = 'Tap to view';
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+		
         function switchTab(tab) {
             currentTab = tab;
             const viewLeaderboard = document.getElementById('view-leaderboard');
@@ -1657,7 +1679,8 @@
 
         // Expose functions to global window scope for inline HTML onclick handlers
         Object.assign(window, {
-            switchTab,
+            toggleTiersSection,
+			switchTab,
             filterLibrary,
             toggleAdminAuth,
             verifyPin,
