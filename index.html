@@ -100,7 +100,7 @@
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 font-display font-medium text-sm sm:text-base">
                 <span class="bg-white text-dojoPurple px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider">Admin Active</span>
-                <span>You can now award books, change monster avatars, and manage the library!</span>
+                <span>Manage borrowed books, completed logs, monster avatars, and the library!</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button onclick="openSchoolLogoModal()" class="bg-dojoBlue hover:bg-dojoBlueDark text-white font-display font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow-[0_3px_0_#1E73B3] active:translate-y-0.5 transition-all">
@@ -161,7 +161,7 @@
             <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
-                        <span>🌟</span> All Class Readers
+                        <span>👾</span> All Class Readers
                     </h3>
                     <div class="text-sm font-bold text-slate-500" id="total-class-books">
                         Total Class Books Read: 0
@@ -318,34 +318,44 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Log Book Read for Student (Admin Only) -->
+    <!-- MODAL 3: Borrow or Log Book Read for Student (Admin Only) -->
     <div id="modal-log-book" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-slate-200 shadow-2xl">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display text-2xl font-bold text-slate-800">Log a Finished Book! 🌟</h3>
+                <h3 class="font-display text-2xl font-bold text-slate-800">Record a Book! 📚</h3>
                 <button onclick="closeModal('modal-log-book')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
             </div>
-            <p class="text-sm font-semibold text-slate-500 mb-4">Which book did <span id="log-student-name" class="text-dojoGreenDark font-extrabold">Student</span> finish reading?</p>
+            <p class="text-sm font-semibold text-slate-500 mb-3">Assign a borrowed book or log a finished book for <span id="log-student-name" class="text-dojoGreenDark font-extrabold">Student</span>:</p>
+
+            <!-- Action Mode Switcher: Borrowed vs Completed -->
+            <div class="grid grid-cols-2 gap-2 mb-4 bg-slate-100 p-1.5 rounded-2xl">
+                <button type="button" id="log-mode-borrowed" onclick="switchLogBookMode('borrowed')" class="py-2.5 px-3 rounded-xl font-display font-semibold text-sm bg-white text-dojoBlue shadow-sm transition-all flex items-center justify-center gap-1.5">
+                    <span>📖</span> <span>Borrowing Now</span>
+                </button>
+                <button type="button" id="log-mode-completed" onclick="switchLogBookMode('completed')" class="py-2.5 px-3 rounded-xl font-display font-semibold text-sm text-slate-600 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5">
+                    <span>✅</span> <span>Completed</span>
+                </button>
+            </div>
             
             <form onsubmit="submitLogBook(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Select from Class Library</label>
-                    <select id="log-book-select" class="w-full py-3 px-4 rounded-2xl border-4 border-slate-200 font-bold text-slate-700 focus:border-dojoGreen focus:outline-none bg-white">
+                    <select id="log-book-select" class="w-full py-3 px-4 rounded-2xl border-4 border-slate-200 font-bold text-slate-700 focus:border-dojoBlue focus:outline-none bg-white">
                         <!-- Library options populated by JS -->
                     </select>
                 </div>
                 <div class="text-center text-xs font-extrabold text-slate-400 uppercase">— OR —</div>
                 <div>
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Enter Another Book Title</label>
-                    <input type="text" id="log-custom-book" placeholder="e.g., Charlotte's Web" class="w-full py-2.5 px-4 rounded-2xl border-4 border-slate-200 font-bold text-slate-700 focus:border-dojoGreen focus:outline-none">
+                    <input type="text" id="log-custom-book" placeholder="e.g., Charlotte's Web" class="w-full py-2.5 px-4 rounded-2xl border-4 border-slate-200 font-bold text-slate-700 focus:border-dojoBlue focus:outline-none">
                 </div>
 
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeModal('modal-log-book')" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
                         Cancel
                     </button>
-                    <button type="submit" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoGreen text-white shadow-3d-green hover:bg-dojoGreenDark active:translate-y-1 transition-all">
-                        +1 Book Read!
+                    <button type="submit" id="log-submit-btn" class="flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoBlue text-white shadow-3d-blue hover:bg-dojoBlueDark active:translate-y-1 transition-all">
+                        📖 Borrow Book
                     </button>
                 </div>
             </form>
@@ -517,8 +527,8 @@
     </div>
 
     <!-- MODAL 6: Student Reading History Details -->
-    <div id="modal-student-details" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-slate-200 shadow-2xl">
+    <div id="modal-student-details" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-slate-200 shadow-2xl my-auto">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
                     <div id="detail-avatar" class="w-14 h-14"></div>
@@ -529,10 +539,23 @@
                 </div>
                 <button onclick="closeModal('modal-student-details')" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
             </div>
+
+            <!-- Currently Reading / Borrowed Section -->
+            <div class="mb-5">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-dojoBlueDark mb-2 flex items-center gap-1.5">
+                    <span>📖</span> Currently Reading / Borrowed (<span id="detail-borrowed-count">0</span>)
+                </h4>
+                <div id="detail-borrowed-list" class="max-h-44 overflow-y-auto space-y-2 pr-1">
+                    <!-- Borrowed book items rendered dynamically -->
+                </div>
+            </div>
             
+            <!-- Completed Books Section -->
             <div class="mb-4">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Books Completed (<span id="detail-count">0</span>)</h4>
-                <div id="detail-books-list" class="max-h-60 overflow-y-auto space-y-2 pr-1">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-dojoGreenDark mb-2 flex items-center gap-1.5">
+                    <span>✅</span> Books Completed (<span id="detail-count">0</span>)
+                </h4>
+                <div id="detail-books-list" class="max-h-52 overflow-y-auto space-y-2 pr-1">
                     <!-- Book list items rendered dynamically -->
                 </div>
             </div>
@@ -653,6 +676,7 @@
         let currentLibraryFilter = 'All';
         let activeStudentIdForModal = null;
         let studentIdToDelete = null;
+        let currentLogBookMode = 'borrowed';
 
         const CATEGORY_EMOJIS = {
             'Adventure': '🗺️',
@@ -865,6 +889,7 @@
                         appData = {
                             students: Array.isArray(remoteData.students) ? remoteData.students.map(s => ({
                                 ...s,
+                                booksBorrowed: Array.isArray(s.booksBorrowed) ? s.booksBorrowed : [],
                                 booksRead: Array.isArray(s.booksRead) ? s.booksRead : []
                             })) : DEFAULT_DATA.students,
                             library: Array.isArray(remoteData.library) ? remoteData.library : DEFAULT_DATA.library,
@@ -1207,66 +1232,108 @@
             grid.innerHTML = sorted.map((student, index) => {
                 const rank = index + 1;
                 const count = student.booksRead.length;
+                const borrowed = Array.isArray(student.booksBorrowed) ? student.booksBorrowed : [];
                 const { currentTier, nextTier, progressPercent, booksToNext } = getStudentTierInfo(count);
+
+                const borrowedSectionHtml = borrowed.length > 0 ? `
+                    <div class="mt-3 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+                        <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-dojoBlueDark mb-1.5">
+                            <span>📖 Currently Reading (${borrowed.length})</span>
+                            ${isAdmin ? `<button onclick="openLogBookModal('${student.id}', 'borrowed')" class="text-dojoBlue hover:underline">+ Borrow</button>` : ''}
+                        </div>
+                        <div class="space-y-1.5">
+                            ${borrowed.map((bTitle, bIdx) => `
+                                <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-xl border border-sky-200/80 shadow-sm">
+                                    <span class="font-bold text-xs text-slate-700 truncate" title="${escapeHtml(bTitle)}">📘 ${escapeHtml(bTitle)}</span>
+                                    ${isAdmin ? `
+                                        <button onclick="completeBorrowedBook('${student.id}', ${bIdx})" title="Mark as Completed!" class="shrink-0 px-2 py-0.5 rounded-lg bg-dojoGreen hover:bg-dojoGreenDark text-white font-display font-semibold text-[11px] shadow-[0_2px_0_#36B34B] active:translate-y-0.5 transition-all">
+                                            ✓ Done
+                                        </button>
+                                    ` : `
+                                        <span class="shrink-0 text-[10px] font-extrabold text-dojoBlue bg-sky-100 px-2 py-0.5 rounded-full">Reading</span>
+                                    `}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : `
+                    <div class="mt-3 bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl px-3 py-2 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400">📖 No book borrowed right now</span>
+                        ${isAdmin ? `
+                            <button onclick="openLogBookModal('${student.id}', 'borrowed')" class="text-xs font-extrabold text-dojoBlue hover:underline">
+                                + Borrow
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
 
                 return `
                     <div class="bg-white rounded-3xl p-5 border-4 border-slate-200 shadow-card flex flex-col justify-between transition-all hover:border-dojoBlue/60 relative">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-3 py-1 rounded-full font-display font-bold text-xs ${rank === 1 ? 'bg-dojoYellow text-slate-900' : 'bg-slate-100 text-slate-600'}">
-                                Rank #${rank}
-                            </span>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${currentTier.color}">
-                                ${currentTier.icon} ${currentTier.name}
-                            </span>
-                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full font-display font-bold text-xs ${rank === 1 ? 'bg-dojoYellow text-slate-900' : 'bg-slate-100 text-slate-600'}">
+                                    Rank #${rank}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold border ${currentTier.color}">
+                                    ${currentTier.icon} ${currentTier.name}
+                                </span>
+                            </div>
 
-                        <div class="flex items-center gap-4 my-1">
-                            <div class="relative shrink-0">
-                                <div onclick="openStudentDetails('${student.id}')" class="w-20 h-20 cursor-pointer transition-transform hover:scale-105">
-                                    ${getAvatarSvg(student.avatar)}
+                            <div class="flex items-center gap-4 my-1">
+                                <div class="relative shrink-0">
+                                    <div onclick="openStudentDetails('${student.id}')" class="w-20 h-20 cursor-pointer transition-transform hover:scale-105">
+                                        ${getAvatarSvg(student.avatar)}
+                                    </div>
+                                    ${isAdmin ? `
+                                        <button onclick="openAvatarModal('${student.id}')" title="Change Monster Avatar" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-dojoPurple text-white shadow-md hover:bg-dojoPurpleDark flex items-center justify-center text-sm border-2 border-white transition-transform hover:scale-110">
+                                            🎨
+                                        </button>
+                                    ` : ''}
                                 </div>
-                                ${isAdmin ? `
-                                    <button onclick="openAvatarModal('${student.id}')" title="Change Monster Avatar" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-dojoPurple text-white shadow-md hover:bg-dojoPurpleDark flex items-center justify-center text-sm border-2 border-white transition-transform hover:scale-110">
-                                        🎨
+                                <div class="flex-grow min-w-0">
+                                    <h4 onclick="openStudentDetails('${student.id}')" class="font-display font-bold text-xl text-slate-800 truncate cursor-pointer hover:text-dojoBlue">
+                                        ${student.name}
+                                    </h4>
+                                    <div class="text-2xl font-display font-bold text-dojoBlue">
+                                        ${count} <span class="text-sm font-body font-bold text-slate-500">${count === 1 ? 'book completed' : 'books completed'}</span>
+                                    </div>
+                                    <button onclick="openStudentDetails('${student.id}')" class="text-xs font-bold text-slate-400 hover:text-dojoPurple underline mt-0.5">
+                                        View reading log →
                                     </button>
-                                ` : ''}
-                            </div>
-                            <div class="flex-grow min-w-0">
-                                <h4 onclick="openStudentDetails('${student.id}')" class="font-display font-bold text-xl text-slate-800 truncate cursor-pointer hover:text-dojoBlue">
-                                    ${student.name}
-                                </h4>
-                                <div class="text-2xl font-display font-bold text-dojoBlue">
-                                    ${count} <span class="text-sm font-body font-bold text-slate-500">${count === 1 ? 'book read' : 'books read'}</span>
                                 </div>
-                                <button onclick="openStudentDetails('${student.id}')" class="text-xs font-bold text-slate-400 hover:text-dojoPurple underline mt-0.5">
-                                    View reading log →
-                                </button>
                             </div>
+
+                            ${borrowedSectionHtml}
                         </div>
 
-                        <div class="mt-4 bg-slate-100 rounded-2xl p-3">
-                            <div class="flex justify-between text-xs font-extrabold mb-1.5">
-                                <span class="text-slate-600">${nextTier ? `Next: ${nextTier.icon} ${nextTier.name}` : '🎉 Max Tier Unlocked!'}</span>
-                                <span class="text-dojoPurple">${nextTier ? `${booksToNext} more to go!` : 'Legend!'}</span>
+                        <div>
+                            <div class="mt-3 bg-slate-100 rounded-2xl p-3">
+                                <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                                    <span class="text-slate-600">${nextTier ? `Next: ${nextTier.icon} ${nextTier.name}` : '🎉 Max Tier Unlocked!'}</span>
+                                    <span class="text-dojoPurple">${nextTier ? `${booksToNext} more to go!` : 'Legend!'}</span>
+                                </div>
+                                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                                    <div class="h-full rounded-full ${currentTier.barColor} transition-all duration-500" style="width: ${progressPercent}%"></div>
+                                </div>
                             </div>
-                            <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
-                                <div class="h-full rounded-full ${currentTier.barColor} transition-all duration-500" style="width: ${progressPercent}%"></div>
-                            </div>
-                        </div>
 
-                        ${isAdmin ? `
-                            <div class="mt-4 pt-3 border-t-2 border-slate-100 flex gap-2">
-                                <button onclick="openLogBookModal('${student.id}')" class="flex-1 py-2 px-3 rounded-xl font-display font-semibold text-sm bg-dojoGreen text-white shadow-[0_4px_0_#36B34B] hover:bg-dojoGreenDark active:translate-y-0.5 transition-all">
-                                    + Log Book
-                                </button>
-                                <button onclick="openAvatarModal('${student.id}')" class="py-2 px-3 rounded-xl font-display font-semibold text-sm bg-purple-100 text-dojoPurple hover:bg-purple-200 transition-all">
-                                    Avatar
-                                </button>
-                                <button onclick="openDeleteStudentModal('${student.id}')" title="Remove Student" class="py-2 px-2.5 rounded-xl font-display font-semibold text-sm bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-500 hover:text-white transition-all">
-                                    🗑️
-                                </button>
-                            </div>
-                        ` : ''}
+                            ${isAdmin ? `
+                                <div class="mt-4 pt-3 border-t-2 border-slate-100 flex flex-wrap gap-2">
+                                    <button onclick="openLogBookModal('${student.id}', 'borrowed')" class="flex-1 py-2 px-2.5 rounded-xl font-display font-semibold text-xs sm:text-sm bg-dojoBlue text-white shadow-[0_4px_0_#1E73B3] hover:bg-dojoBlueDark active:translate-y-0.5 transition-all">
+                                        📖 Borrow
+                                    </button>
+                                    <button onclick="openLogBookModal('${student.id}', 'completed')" class="flex-1 py-2 px-2.5 rounded-xl font-display font-semibold text-xs sm:text-sm bg-dojoGreen text-white shadow-[0_4px_0_#36B34B] hover:bg-dojoGreenDark active:translate-y-0.5 transition-all">
+                                        ✅ Complete
+                                    </button>
+                                    <button onclick="openAvatarModal('${student.id}')" class="py-2 px-2.5 rounded-xl font-display font-semibold text-xs sm:text-sm bg-purple-100 text-dojoPurple hover:bg-purple-200 transition-all">
+                                        Avatar
+                                    </button>
+                                    <button onclick="openDeleteStudentModal('${student.id}')" title="Remove Student" class="py-2 px-2.5 rounded-xl font-display font-semibold text-xs sm:text-sm bg-rose-50 text-rose-500 border border-rose-200 hover:bg-rose-500 hover:text-white transition-all">
+                                        🗑️
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -1645,7 +1712,7 @@
             }
         }
 
-        function openLogBookModal(studentId) {
+        function openLogBookModal(studentId, defaultMode = 'borrowed') {
             if (!isAdmin) return;
             activeStudentIdForModal = studentId;
             const student = appData.students.find(s => s.id === studentId);
@@ -1656,9 +1723,51 @@
 
             const select = document.getElementById('log-book-select');
             select.innerHTML = `<option value="">-- Choose a library book --</option>` + 
-                appData.library.map(b => `<option value="${b.title}">${b.title} (${b.author})</option>`).join('');
+                appData.library.map(b => `<option value="${escapeHtml(b.title)}">${escapeHtml(b.title)} (${escapeHtml(b.author)})</option>`).join('');
 
+            switchLogBookMode(defaultMode);
             openModal('modal-log-book');
+        }
+
+        function switchLogBookMode(mode) {
+            currentLogBookMode = mode;
+            const borrowedBtn = document.getElementById('log-mode-borrowed');
+            const completedBtn = document.getElementById('log-mode-completed');
+            const submitBtn = document.getElementById('log-submit-btn');
+            const selectEl = document.getElementById('log-book-select');
+            const customEl = document.getElementById('log-custom-book');
+
+            if (mode === 'borrowed') {
+                borrowedBtn.className = "py-2.5 px-3 rounded-xl font-display font-semibold text-sm bg-white text-dojoBlue shadow-sm transition-all flex items-center justify-center gap-1.5";
+                completedBtn.className = "py-2.5 px-3 rounded-xl font-display font-semibold text-sm text-slate-600 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5";
+                submitBtn.className = "flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoBlue text-white shadow-3d-blue hover:bg-dojoBlueDark active:translate-y-1 transition-all";
+                submitBtn.textContent = "📖 Borrow Book";
+                selectEl.classList.remove('focus:border-dojoGreen');
+                selectEl.classList.add('focus:border-dojoBlue');
+                customEl.classList.remove('focus:border-dojoGreen');
+                customEl.classList.add('focus:border-dojoBlue');
+            } else {
+                completedBtn.className = "py-2.5 px-3 rounded-xl font-display font-semibold text-sm bg-white text-dojoGreenDark shadow-sm transition-all flex items-center justify-center gap-1.5";
+                borrowedBtn.className = "py-2.5 px-3 rounded-xl font-display font-semibold text-sm text-slate-600 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5";
+                submitBtn.className = "flex-1 py-3 rounded-2xl font-display font-semibold bg-dojoGreen text-white shadow-3d-green hover:bg-dojoGreenDark active:translate-y-1 transition-all";
+                submitBtn.textContent = "✅ Mark Completed";
+                selectEl.classList.remove('focus:border-dojoBlue');
+                selectEl.classList.add('focus:border-dojoGreen');
+                customEl.classList.remove('focus:border-dojoBlue');
+                customEl.classList.add('focus:border-dojoGreen');
+            }
+        }
+
+        function celebrateBookCompleted(student, bookTitle, oldTier) {
+            const newTier = getStudentTierInfo(student.booksRead.length).currentTier;
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+            }
+            if (newTier.id !== oldTier.id) {
+                showToast(`🎉 LEVEL UP! ${student.name} unlocked ${newTier.icon} ${newTier.name}!`, "success");
+            } else {
+                showToast(`Awesome! Completed "${bookTitle}" for ${student.name}! 🌟`, "success");
+            }
         }
 
         function submitLogBook(e) {
@@ -1666,6 +1775,9 @@
             if (!isAdmin || !activeStudentIdForModal) return;
 
             const student = appData.students.find(s => s.id === activeStudentIdForModal);
+            if (!student) return;
+            if (!Array.isArray(student.booksBorrowed)) student.booksBorrowed = [];
+
             const selectedBook = document.getElementById('log-book-select').value;
             const customBook = document.getElementById('log-custom-book').value.trim();
             const bookTitle = customBook || selectedBook;
@@ -1675,23 +1787,66 @@
                 return;
             }
 
+            if (currentLogBookMode === 'borrowed') {
+                const alreadyBorrowed = student.booksBorrowed.some(
+                    t => t.trim().toLowerCase() === bookTitle.toLowerCase()
+                );
+                if (alreadyBorrowed) {
+                    showToast(`${student.name} is already reading "${bookTitle}"!`, "info");
+                    return;
+                }
+                student.booksBorrowed.push(bookTitle);
+                saveData();
+                closeModal('modal-log-book');
+                renderAll();
+                showToast(`📖 ${student.name} borrowed "${bookTitle}"!`, "info");
+            } else {
+                const oldTier = getStudentTierInfo(student.booksRead.length).currentTier;
+                // If this book was in their borrowed list, move it out automatically
+                const borrowedIdx = student.booksBorrowed.findIndex(
+                    t => t.trim().toLowerCase() === bookTitle.toLowerCase()
+                );
+                if (borrowedIdx !== -1) {
+                    student.booksBorrowed.splice(borrowedIdx, 1);
+                }
+                student.booksRead.push(bookTitle);
+
+                saveData();
+                closeModal('modal-log-book');
+                renderAll();
+                celebrateBookCompleted(student, bookTitle, oldTier);
+            }
+        }
+
+        function completeBorrowedBook(studentId, borrowedIndex, refreshDetailsModal = false) {
+            if (!isAdmin) return;
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student || !Array.isArray(student.booksBorrowed)) return;
+            if (borrowedIndex < 0 || borrowedIndex >= student.booksBorrowed.length) return;
+
             const oldTier = getStudentTierInfo(student.booksRead.length).currentTier;
+            const [bookTitle] = student.booksBorrowed.splice(borrowedIndex, 1);
             student.booksRead.push(bookTitle);
-            const newTier = getStudentTierInfo(student.booksRead.length).currentTier;
 
             saveData();
-            closeModal('modal-log-book');
             renderAll();
-
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+            if (refreshDetailsModal) {
+                openStudentDetails(studentId);
             }
+            celebrateBookCompleted(student, bookTitle, oldTier);
+        }
 
-            if (newTier.id !== oldTier.id) {
-                showToast(`🎉 LEVEL UP! ${student.name} unlocked ${newTier.icon} ${newTier.name}!`, "success");
-            } else {
-                showToast(`Awesome! Logged "${bookTitle}" for ${student.name}! 🌟`, "success");
-            }
+        function removeBorrowedBookFromStudent(studentId, borrowedIndex) {
+            if (!isAdmin) return;
+            const student = appData.students.find(s => s.id === studentId);
+            if (!student || !Array.isArray(student.booksBorrowed)) return;
+            if (borrowedIndex < 0 || borrowedIndex >= student.booksBorrowed.length) return;
+
+            const [removedTitle] = student.booksBorrowed.splice(borrowedIndex, 1);
+            saveData();
+            renderAll();
+            openStudentDetails(studentId);
+            showToast(`Removed "${removedTitle}" from borrowed list.`, "info");
         }
 
         // ==========================================
@@ -1966,6 +2121,7 @@
                 id: 's_' + Date.now(),
                 name,
                 avatar: randomMonster,
+                booksBorrowed: [],
                 booksRead: []
             });
 
@@ -2002,17 +2158,47 @@
         function openStudentDetails(studentId) {
             const student = appData.students.find(s => s.id === studentId);
             if (!student) return;
+            const borrowed = Array.isArray(student.booksBorrowed) ? student.booksBorrowed : [];
 
             const { currentTier } = getStudentTierInfo(student.booksRead.length);
 
             document.getElementById('detail-avatar').innerHTML = getAvatarSvg(student.avatar);
             document.getElementById('detail-name').textContent = student.name;
             document.getElementById('detail-tier-badge').textContent = `${currentTier.icon} ${currentTier.name}`;
+            document.getElementById('detail-borrowed-count').textContent = borrowed.length;
             document.getElementById('detail-count').textContent = student.booksRead.length;
 
+            // Render Currently Borrowed List
+            const borrowedList = document.getElementById('detail-borrowed-list');
+            if (borrowed.length === 0) {
+                borrowedList.innerHTML = `<p class="text-xs font-semibold text-slate-400 text-center py-3 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">Not currently borrowing any books.</p>`;
+            } else {
+                borrowedList.innerHTML = borrowed.map((book, idx) => `
+                    <div class="flex items-center justify-between bg-sky-50 px-3.5 py-2.5 rounded-2xl border-2 border-sky-200">
+                        <div class="flex items-center gap-2 min-w-0 pr-2">
+                            <span class="text-base shrink-0">📘</span>
+                            <span class="font-bold text-slate-800 text-sm truncate">${escapeHtml(book)}</span>
+                        </div>
+                        ${isAdmin ? `
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="completeBorrowedBook('${student.id}', ${idx}, true)" class="text-xs font-extrabold text-white bg-dojoGreen hover:bg-dojoGreenDark px-2.5 py-1 rounded-full transition-colors">
+                                    ✓ Complete
+                                </button>
+                                <button onclick="removeBorrowedBookFromStudent('${student.id}', ${idx})" title="Cancel Borrow" class="text-xs font-extrabold text-rose-600 bg-white hover:bg-rose-500 hover:text-white border border-rose-200 px-2 py-1 rounded-full transition-colors">
+                                    ✕
+                                </button>
+                            </div>
+                        ` : `
+                            <span class="shrink-0 text-xs font-extrabold text-dojoBlueDark bg-white px-2.5 py-0.5 rounded-full border border-sky-200">In Progress</span>
+                        `}
+                    </div>
+                `).join('');
+            }
+
+            // Render Completed Books List
             const list = document.getElementById('detail-books-list');
             if (student.booksRead.length === 0) {
-                list.innerHTML = `<p class="text-sm font-semibold text-slate-400 text-center py-6">No books logged yet. Keep reading! 📖</p>`;
+                list.innerHTML = `<p class="text-sm font-semibold text-slate-400 text-center py-5">No completed books logged yet. Keep reading! 📖</p>`;
             } else {
                 const total = student.booksRead.length;
                 list.innerHTML = student.booksRead.slice().reverse().map((book, revIdx) => {
@@ -2021,14 +2207,14 @@
                         <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-2xl border-2 border-slate-100">
                             <div class="flex items-center gap-2.5 min-w-0 pr-2">
                                 <span class="text-lg shrink-0">📗</span>
-                                <span class="font-bold text-slate-700 text-sm truncate">${book}</span>
+                                <span class="font-bold text-slate-700 text-sm truncate">${escapeHtml(book)}</span>
                             </div>
                             ${isAdmin ? `
                                 <button onclick="removeBookFromStudent('${student.id}', ${originalIndex})" class="shrink-0 text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-500 hover:text-white border border-rose-200 px-2.5 py-1 rounded-full transition-colors">
                                     Remove
                                 </button>
                             ` : `
-                                <span class="shrink-0 text-xs font-extrabold text-dojoGreenDark bg-green-100 px-2 py-0.5 rounded-full">Finished!</span>
+                                <span class="shrink-0 text-xs font-extrabold text-dojoGreenDark bg-green-100 px-2 py-0.5 rounded-full">Completed!</span>
                             `}
                         </div>
                     `;
@@ -2108,7 +2294,10 @@
             saveCustomMonster,
             selectAvatar,
             openLogBookModal,
+            switchLogBookMode,
             submitLogBook,
+            completeBorrowedBook,
+            removeBorrowedBookFromStudent,
             openAddBookModal,
             switchAddBookTab,
             updateBulkPreview,
